@@ -3,16 +3,14 @@ import { join, relative } from "node:path";
 import {
   DEFAULT_LOCALE,
   LOCALES,
-  LOCALE_STATUS,
   PAGE_PATHS,
   INSIGHT_SLUGS,
   PRODUCT_SLUGS,
   RTL_LOCALES,
-  isPageRouteReady,
-  isProductRouteReady,
+  allRoutes,
+  isIndexableRoute,
   type Locale,
 } from "../client/src/content/routes";
-import { getInsightBySlug } from "../client/src/content/insights";
 import {
   BASE_PATH,
   buildCanonicalUrl,
@@ -39,39 +37,6 @@ function htmlPath(locale: Locale, routePath: string) {
 
 function readHtml(locale: Locale, routePath: string) {
   return readFileSync(htmlPath(locale, routePath), "utf-8");
-}
-
-function allRoutes() {
-  return LOCALES.flatMap(locale => [
-    ...PAGE_PATHS.map(routePath => ({
-      locale,
-      routePath,
-      type: "page" as const,
-    })),
-    ...PRODUCT_SLUGS.map(slug => ({
-      locale,
-      routePath: `/products/${slug}`,
-      type: "product" as const,
-    })),
-    ...INSIGHT_SLUGS.map(slug => ({
-      locale,
-      routePath: `/insights/${slug}`,
-      type: "insight" as const,
-    })),
-  ]);
-}
-
-function isIndexableRoute(route: ReturnType<typeof allRoutes>[number]) {
-  if (route.type === "page") return isPageRouteReady(route.locale, route.routePath);
-  if (route.type === "product") return isProductRouteReady(route.locale);
-  if (route.type === "insight") {
-    const slug = route.routePath.split("/").filter(Boolean)[1];
-    return (
-      LOCALE_STATUS[route.locale].status === "ready" &&
-      getInsightBySlug(slug)?.localeStatus[route.locale] === "ready"
-    );
-  }
-  return false;
 }
 
 function indexableLocalesFor(route: ReturnType<typeof allRoutes>[number]) {
@@ -356,15 +321,12 @@ function validate() {
     }
 
     if (route.type === "insight") {
-      check(
-        content.includes(
-          "Technical content reviewed by Lecprima Product &amp; Application Team"
-        ) ||
-          content.includes(
-            "Technical content reviewed by Lecprima Product & Application Team"
-          ),
-        `${expectedCanonical} has enterprise content reviewer`
-      );
+      const article = content.match(/<article\b[^>]*>/)?.[0] || "";
+      check(article.includes(`lang="${route.locale}"`) &&
+        article.includes(`dir="${RTL_LOCALES.includes(route.locale) ? "rtl" : "ltr"}"`) &&
+        article.includes(`data-insight-slug="${route.routePath.split("/").at(-1)}"`),
+        `${expectedCanonical} identifies the language, direction and source of the visible article`);
+      check(content.includes("data-insight-reference"), `${expectedCanonical} includes a verifiable reference`);
       check(
         !content.includes("Author: Manus AI") && !content.includes("Manus AI"),
         `${expectedCanonical} omits Manus AI author text`

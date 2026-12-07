@@ -2,11 +2,35 @@ import { jsxLocPlugin } from "@builder.io/vite-plugin-jsx-loc";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import legacy from "@vitejs/plugin-legacy";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import { normalizeBasePath } from "./client/src/content/url";
 
+// Vite's SPA preview otherwise serves the homepage with HTTP 200 for missing
+// routes. Use the same error document a static deployment serves.
+const staticPreview: Plugin = {
+  name: "static-preview-404",
+  configurePreviewServer(server) {
+    const base = server.config.base;
+    const output = path.resolve(server.config.root, server.config.build.outDir);
+    const errorFile = path.join(output, "404.html");
+    server.middlewares.use((req, res, next) => {
+      if (req.method !== "GET" && req.method !== "HEAD") return next();
+      const pathname = new URL(req.url || "/", "http://localhost").pathname;
+      if (!pathname.startsWith(base)) return next();
+      const local = pathname.slice(base.length);
+      const file = path.resolve(output, local);
+      const withinOutput = file === output || file.startsWith(output + path.sep);
+      if (!/^(404\/?|404\.html)$/.test(local) && withinOutput && existsSync(file)) return next();
+      res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(req.method === "HEAD" ? undefined : readFileSync(errorFile));
+    });
+  },
+};
+
 const plugins = [
+  staticPreview,
   react(),
   tailwindcss(),
   jsxLocPlugin(),
@@ -36,8 +60,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          vendor: ["react", "react-dom"],
-          ui: ["@radix-ui/react-dropdown-menu", "@radix-ui/react-tooltip"],
+          ui: ["@radix-ui/react-dropdown-menu"],
         },
       },
     },

@@ -10,6 +10,7 @@ type ResponsiveImageProps = Omit<
   ImgHTMLAttributes<HTMLImageElement>,
   "src" | "srcSet" | "sizes" | "width" | "height"
 > & {
+  alt: string;
   /** Raw, unprefixed public WebP path from the shared media manifest. */
   src: string;
   preset: keyof typeof imagePresets;

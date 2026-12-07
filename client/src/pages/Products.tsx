@@ -7,7 +7,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { getProducts, filterCategories } from "@/lib/productData";
-import { usePageSEO, buildBreadcrumbSchema } from "@/lib/usePageSEO";
+import { usePageSEO } from "@/lib/usePageSEO";
 import {
   useI18nContext,
   buildLocalizedPath,
@@ -30,31 +30,7 @@ export default function Products() {
   const { t, locale } = useI18nContext();
   const products = getProducts(locale);
 
-  usePageSEO({
-    title: t(
-      "products_page.seo_title",
-      "Lecithin & Phospholipid Products | Lecprima"
-    ),
-    description: t(
-      "products_page.seo_description",
-      "Explore lecithin, phospholipid, soy protein and dietary fiber ingredient systems for B2B formulation."
-    ),
-    keywords: t(
-      "products_page.seo_keywords",
-      "soy lecithin products, phospholipid systems, phosphatidylcholine supplier, phosphatidylserine supplier"
-    ),
-    path: "/products",
-    image: SITE_IMAGES.hero,
-    jsonLd: [
-      buildBreadcrumbSchema(
-        [
-          { name: t("common.home", "Home"), path: "/" },
-          { name: t("common.products", "Products"), path: "/products" },
-        ],
-        locale
-      ),
-    ],
-  });
+  usePageSEO({ path: "/products" });
 
   const filtered =
     activeFilter === "All"

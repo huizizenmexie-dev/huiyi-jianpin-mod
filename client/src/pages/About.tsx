@@ -1,3 +1,4 @@
+import FadeIn from "@/components/FadeIn";
 import { SITE_IMAGES } from "@/content/media";
 import ResponsiveImage from "@/components/ResponsiveImage";
 /*
@@ -7,20 +8,21 @@ import ResponsiveImage from "@/components/ResponsiveImage";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { MapPin, Eye, ShieldCheck, ChevronRight } from "lucide-react";
-import { usePageSEO, buildBreadcrumbSchema } from "@/lib/usePageSEO";
+import { usePageSEO } from "@/lib/usePageSEO";
 import { useI18nContext, buildLocalizedPath } from "@/i18n";
 
 const GMP_IMG = SITE_IMAGES.company;
 const QUALITY_IMG = SITE_IMAGES.laboratory;
 
 function useCounter(end: number, suffix = "", duration = 2000) {
-  const [count, setCount] = useState(0);
+  const [count, setCount] = useState(end);
   const ref = useRef<HTMLDivElement>(null);
   const started = useRef(false);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || !window.IntersectionObserver || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && !started.current) {
@@ -30,51 +32,18 @@ function useCounter(end: number, suffix = "", duration = 2000) {
             const elapsed = now - start;
             const progress = Math.min(elapsed / duration, 1);
             setCount(Math.floor(progress * end));
-            if (progress < 1) requestAnimationFrame(animate);
+            if (progress < 1) frame = requestAnimationFrame(animate);
           };
-          requestAnimationFrame(animate);
+          frame = requestAnimationFrame(animate);
         }
       },
       { threshold: 0.3 }
     );
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
   }, [end, duration]);
 
   return { count, ref, suffix };
-}
-
-function FadeIn({ children, className = "", delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.1 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div
-      ref={ref}
-      className={`transition-all duration-700 ease-out ${
-        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-      } ${className}`}
-      style={{ transitionDelay: `${delay}ms` }}
-    >
-      {children}
-    </div>
-  );
 }
 
 export default function About() {
@@ -84,25 +53,12 @@ export default function About() {
   const counter3 = useCounter(10000, "T");
   const counter4 = useCounter(100, "%");
 
-  // Apply unified SEO
-  usePageSEO({
-    title: t("about_page.seo_title", "About Lecprima | Stable Phospholipid Supply from China"),
-    description: t("about_page.seo_description", "Learn how Lecprima connects Harbin export operations with Liaocheng phospholipid production and Heilongjiang soybean sourcing for stable, traceable global supply."),
-    keywords: t("about_page.seo_keywords", "Lecprima phospholipid supplier, stable phospholipid manufacturer China, Non-GMO soybean sourcing, GMP soy lecithin factory, reliable lecithin supplier"),
-    path: "/about",
-    image: GMP_IMG,
-    jsonLd: [
-      buildBreadcrumbSchema([
-        { name: t("common.home", "Home"), path: "/" },
-        { name: t("common.about", "About"), path: "/about" },
-      ], locale),
-    ],
-  });
+  usePageSEO({ path: "/about" });
 
   return (
     <div>
       {/* Hero */}
-      <section className="relative h-[50vh] min-h-[400px] flex items-end overflow-hidden">
+      <section className="relative min-h-[max(400px,45vh)] flex items-end overflow-hidden pt-32">
         <ResponsiveImage
           src={GMP_IMG}
           preset="editorial"
@@ -113,9 +69,9 @@ export default function About() {
           loading="eager"
           fetchPriority="high"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/65 to-black/60" />
         <div className="relative container pb-12">
-          <nav className="flex items-center gap-2 text-sm text-white/60 mb-4">
+          <nav className="flex items-center gap-2 text-sm text-white/90 mb-4">
             <Link href={buildLocalizedPath(locale, "/")} className="hover:text-white transition-colors">{t("common.home", "Home")}</Link>
             <ChevronRight className="w-3.5 h-3.5" />
             <span className="text-white">{t("about_page.breadcrumb", "About Us")}</span>
@@ -123,7 +79,7 @@ export default function About() {
           <h1 className="font-heading font-bold text-4xl md:text-5xl text-white">
             {t("about_page.hero_title", "About Lecprima")}
           </h1>
-          <p className="text-harvest-gold font-heading font-medium text-lg mt-2">
+          <p className="text-amber-100 font-heading font-medium text-lg mt-2">
             {t("about_page.hero_description", "Rooted in black soil. Built for stable global supply.")}
           </p>
         </div>
@@ -149,10 +105,10 @@ export default function About() {
                     {t("about_page.story_paragraphs.1", "From Harbin and Liaocheng, Lecprima connects export service, production planning, quality management and documentation for global B2B buyers of soy lecithin, phospholipids and soy ingredient systems.")}
                   </p>
                   <p>
-                    {t("about_page.story_paragraphs.2", "The Liaocheng manufacturing facility includes a 7,000㎡ GMP-certified workshop in Shandong Province, operating three independent computer-controlled automated production lines with an annual processing capacity of 10,000 tons for soy lecithin series products.")}
+                    {t("about_page.story_paragraphs.2", "The Liaocheng manufacturing facility includes a 7,000 m² production workshop in Shandong Province, operating three independent computer-controlled automated production lines with an annual processing capacity of 10,000 tons for soy lecithin series products.")}
                   </p>
                   <p>
-                    {t("about_page.story_paragraphs.3", "We maintain full quality control from seed to shipment: raw materials sourced from Heilongjiang Non-GMO Identity Preserved (IP) farms; production executed under ISO 22000, FSSC 22000, and HACCP systems. Every batch undergoes rigorous testing for Acetone Insoluble, Acid Value, Peroxide Value, and Heavy Metals, with traceable Certificates of Analysis provided.")}
+                    {t("about_page.story_paragraphs.3", "For supplier qualification, request the current ISO 22000 or FSSC 22000 certificate and check the facility, product scope and expiry date. Ask for the lot COA to review acetone insolubles, acid value, peroxide value and heavy metals.")}
                   </p>
                 </div>
               </div>
@@ -184,7 +140,7 @@ export default function About() {
             ].map((item, i) => (
               <div key={i} ref={item.ref} className="text-center">
                 <div className="font-heading font-bold text-4xl md:text-5xl text-white mb-2">
-                  {item.count.toLocaleString()}
+                  {item.count.toLocaleString(locale)}
                   <span className="text-harvest-gold text-2xl ml-1">
                     {i === 0 ? "㎡" : i === 2 ? "T" : i === 3 ? "%" : ""}
                   </span>

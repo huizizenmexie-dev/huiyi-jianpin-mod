@@ -108,7 +108,7 @@
       "Systèmes Émulsifiants Liquides",
       "Systèmes Émulsifiants Secs",
       "Systèmes Lipidiques de Haute Pureté",
-      "Systèmes de Tournesol Sans Allergènes",
+      "Lécithine de tournesol",
       "Systèmes de Protéines et Texture",
       "Systèmes de Fibres Alimentaires et Prébiotiques"
     ],
@@ -164,13 +164,13 @@
     "seo_keywords": "contact fournisseur lécithine de soja, demande devis phospholipides, demande approvisionnement stable ingrédients, contact Lecprima",
     "hero_subtitle": "Des Sols Noirs de Heilongjiang",
     "hero_title": "Contactez-nous",
-    "hero_description": "Parlez-nous de votre application, dosage cible, spécification requise et calendrier d'approvisionnement. Notre équipe répondra sous 1 jour ouvrable.",
+    "hero_description": "Pour demander un devis ou un échantillon, précisez votre application, les spécifications recherchées, le volume mensuel estimé et la destination. Pour obtenir un document précis ou poser une question technique, utilisez le formulaire de message ci-dessous.",
     "hero_image_alt": "Composition illustrative d’échantillons d’ingrédients liquides, en poudre et en granulés",
     "company_name": "Harbin Huiyi Jianpin Import & Export Trade Co., Ltd.",
     "headquarters": "Siège",
     "headquarters_address": "Harbin, Province de Heilongjiang, Chine",
     "factory": "Usine",
-    "factory_address": "Liaocheng, Province de Shandong, Chine (7 000㎡ GMP)",
+    "factory_address": "Liaocheng, Province de Shandong, Chine",
     "whatsapp_wechat": "WhatsApp / WeChat",
     "email": "E-mail",
     "business_hours": "Heures d'Ouverture",
@@ -198,11 +198,11 @@
       "submit_quote": "Envoyer la Demande de Devis",
       "send_inquiry": "Envoyer la Demande",
       "sending": "Envoi en cours...",
-      "success": "Merci ! Nous répondrons dans les 24 heures.",
+      "success": "Merci, votre message a été envoyé.",
       "error": "Une erreur s'est produite. Veuillez réessayer.",
       "error_required": "Veuillez remplir les champs obligatoires avec un e-mail valide.",
       "application": "Application / Industrie",
-      "application_placeholder": "Alimentaire, pharma, cosmétiques...",
+      "application_placeholder": "Alimentation, boissons, soins corporels…",
       "monthly_quantity": "Quantité Mensuelle Estimée",
       "monthly_quantity_placeholder": "100 kg, 1 tonne, 10 tonnes...",
       "port": "Port de Destination / Incoterm",
@@ -211,9 +211,7 @@
       "sample_select": "Sélectionner...",
       "sample_yes": "Oui, j'ai besoin d'échantillons",
       "sample_no": "Non, pas maintenant"
-    },
-    "brand_statement": "A Lecprima é uma marca global B2B operada pela Harbin Huiyi Jianpin Import & Export Trade Co., Ltd. Operamos nossa própria unidade de fabricação em Liaocheng, Shandong, China, oferecendo produção, gestão de qualidade e serviços de exportação confiáveis.",
-    "facility_operator_statement": "Operamos nossa própria unidade de fabricação em Liaocheng, Shandong, China, oferecendo produção, gestão de qualidade e serviços de exportação confiáveis."
+    }
   },
   "footer": {
     "company_name": "Harbin Huiyi Jianpin Import & Export Trade Co., Ltd.",
@@ -224,8 +222,7 @@
     "location_liaocheng": "Liaocheng (Usine)",
     "certifications": "Certifications",
     "copyright": "Harbin Huiyi Jianpin Import & Export Trade Co., Ltd. Tous droits réservés.",
-    "brand_name": "Lecprima",
-    "brand_statement": "A Lecprima é uma marca global B2B operada pela Harbin Huiyi Jianpin Import & Export Trade Co., Ltd. Operamos nossa própria unidade de fabricação em Liaocheng, Shandong, China, oferecendo produção, gestão de qualidade e serviços de exportação confiáveis."
+    "brand_name": "Lecprima"
   },
   "products_page": {
     "seo_title": "Produits lécithine et phospholipides par application | Lecprima",
@@ -241,7 +238,7 @@
       "liquid": "Liquides",
       "powder": "Poudres",
       "high_purity": "Haute pureté",
-      "allergen_free": "Sans allergènes",
+      "allergen_free": "Tournesol",
       "protein_fiber": "Protéine / Fibre / Oligosaccharides"
     }
   },
@@ -275,7 +272,7 @@
       "Lecprima est une marque B2B mondiale exploitée par Harbin Huiyi Jianpin Import & Export Trade Co., Ltd. Nous exploitons notre propre site de fabrication à Liaocheng, Shandong, Chine, avec production, gestion qualité et services export fiables.",
       "Depuis Harbin et Liaocheng, Lecprima relie service export, planification de production, gestion qualité et documentation pour les acheteurs B2B mondiaux de lécithine de soja, phospholipides et systèmes d'ingrédients de soja.",
       "Le site de Liaocheng comprend un atelier GMP de 7 000㎡ dans le Shandong, trois lignes automatisées indépendantes contrôlées par ordinateur et une capacité annuelle de 10 000 tonnes pour les produits de lécithine de soja.",
-      "Nous maintenons le contrôle qualité de la graine à l'expédition : matières premières issues de fermes Non-GMO IP du Heilongjiang ; production sous ISO 22000, FSSC 22000 et HACCP. Chaque lot est testé pour les insolubles dans l'acétone, l'indice d'acide, l'indice de peroxyde et les métaux lourds, avec COA traçable."
+      "Pour qualifier un fournisseur, demandez le certificat ISO 22000 ou FSSC 22000 en vigueur et vérifiez le site, les produits couverts et la date de validité. Le certificat d’analyse du lot permet de vérifier les insolubles dans l’acétone, l’indice d’acide, l’indice de peroxyde et les métaux lourds."
     ],
     "story_image_alt": "Scène illustrative de laboratoire avec des échantillons d’ingrédients liquides et en poudre",
     "stats": {
@@ -418,29 +415,29 @@
     "breadcrumb": "Qualité et conformité",
     "hero_title": "Documents qualité pour la confiance de formulation",
     "hero_description": "COA, TDS, certificats et données de lot pour la qualification fournisseur.",
-    "certifications_eyebrow": "Reconnaissance mondiale",
-    "certifications_title": "Certifications",
+    "certifications_eyebrow": "Qualification du fournisseur",
+    "certifications_title": "Portée des certificats",
     "certifications_description": "Certificats, COA, TDS et enregistrements aident QA et achats à vérifier l'adéquation fournisseur avant essais et discussions de production.",
     "certifications": [
       {
         "name": "ISO 22000:2018",
-        "desc": "Système de management de la sécurité alimentaire - lignes complètes"
+        "desc": "Vérifiez le site et les qualités de produit couverts."
       },
       {
         "name": "FSSC 22000",
-        "desc": "Reconnu GFSI - lignes complètes"
+        "desc": "Vérifiez l’activité certifiée et la date d’expiration."
       },
       {
         "name": "HACCP",
-        "desc": "Analyse des dangers et points critiques - lignes complètes"
+        "desc": "Demandez le plan applicable au procédé retenu."
       },
       {
         "name": "Certification Halal",
-        "desc": "Lignes produit sélectionnées"
+        "desc": "Confirmez la qualité, l’organisme certificateur et le marché visé."
       },
       {
         "name": "Non-GMO IP",
-        "desc": "Identité préservée - grades désignés"
+        "desc": "Demandez le relevé de préservation de l’identité pour la qualité retenue."
       }
     ],
     "qc_eyebrow": "Tests rigoureux",
@@ -475,8 +472,8 @@
     "traceability_title": "Chaîne de traçabilité",
     "traceability": [
       {
-        "title": "Ferme Non-GMO du Heilongjiang",
-        "desc": "Approvisionnement identité préservée auprès de fermes certifiées"
+        "title": "Origine de la matière première",
+        "desc": "Demandez la déclaration d’origine du lot."
       },
       {
         "title": "Manipulation IP séparée",
@@ -496,35 +493,36 @@
       }
     ],
     "documents_eyebrow": "Ressources techniques",
-    "documents_title": "Centre de téléchargement documentaire",
-    "documents_description": "COA, certificats, rapports d'inspection et standards aident les acheteurs à vérifier les intrants phospholipidiques avant achat ou échantillon.",
+    "documents_title": "Documentation technique",
+    "documents_description": "Demandez le certificat en cours de validité du site de production ou le rapport du lot étudié. Les registres officiels permettent de vérifier le périmètre de certification. La norme sur les additifs alimentaires figure au catalogue national des normes.",
     "documents": [
       {
-        "name": "Certificat FSSC 22000",
-        "desc": "Copie de certification sécurité alimentaire"
+        "name": "Certificat FSSC 22000"
       },
       {
-        "name": "Certificat ISO 22000",
-        "desc": "Certificat de management sécurité alimentaire"
+        "name": "Certificat ISO 22000"
       },
       {
-        "name": "Certificat HACCP",
-        "desc": "Certification analyse des dangers et points critiques"
+        "name": "Certificat HACCP"
       },
       {
-        "name": "Rapport d'inspection conteneur",
-        "desc": "Documentation de chargement et inspection"
+        "name": "Rapport d'inspection conteneur"
       },
       {
-        "name": "Standard GB 1886.358-2022",
-        "desc": "Référence du standard national chinois applicable"
+        "name": "Standard GB 1886.358-2022"
       },
       {
-        "name": "Rapport Non-GMO 1SP",
-        "desc": "Rapport de référence pour le grade HXY-1SP"
+        "name": "Rapport Non-GMO 1SP"
+      },
+      {
+        "name": "Rapport d’analyse OGM de la lécithine de soja liquide"
       }
     ],
-    "open_fssc": "Ouvrir le certificat FSSC 22000"
+    "request_document": "Demander ce document",
+    "view_standard": "Consulter la fiche de la norme",
+    "request_lot_report": "Se renseigner sur un lot précis",
+    "fssc_lookup": "Consulter le registre public de la FSSC",
+    "cnas_lookup": "Comment vérifier un certificat en Chine"
   },
   "insights_page": {
     "seo_title": "Guides phospholipides et lécithine | PC, PS et formulation alimentaire",

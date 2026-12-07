@@ -1,13 +1,14 @@
+import FadeIn from "@/components/FadeIn";
 import { SITE_IMAGES } from "@/content/media";
 import ResponsiveImage from "@/components/ResponsiveImage";
 /*
  * DESIGN: Agricultural Documentary — Cinematic Storytelling
  * Industry Solutions: Selection matrix table with filter tags
  */
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import { Link } from "wouter";
 import { ChevronRight, Mail } from "lucide-react";
-import { usePageSEO, buildBreadcrumbSchema } from "@/lib/usePageSEO";
+import { usePageSEO } from "@/lib/usePageSEO";
 import { useI18nContext, buildLocalizedPath, buildLocalizedPublicPath } from "@/i18n";
 
 const HEADER_IMG = SITE_IMAGES.applications;
@@ -132,58 +133,12 @@ const problemAnswers = [
   },
 ];
 
-function FadeIn({ children, className = "", delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.1 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div
-      ref={ref}
-      className={`transition-all duration-700 ease-out ${
-        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-      } ${className}`}
-      style={{ transitionDelay: `${delay}ms` }}
-    >
-      {children}
-    </div>
-  );
-}
-
 export default function IndustrySolutions() {
   const [activeFilter, setActiveFilter] = useState("All");
   const { t, locale } = useI18nContext();
   const inquiryFormLink = buildLocalizedPublicPath(locale, "/contact#inquiryForm");
 
-  // Apply unified SEO
-  usePageSEO({
-    title: t("industry_page.seo_title", "Industry Solutions | Stable Phospholipid Applications"),
-    description: t("industry_page.seo_description", "Match soy lecithin, phospholipid, soy protein and dietary fiber systems to food, nutrition, cosmetics, feed and industrial applications with stable sourcing support."),
-    keywords: t("industry_page.seo_keywords", "lecithin applications, phospholipid industry solutions, stable ingredient sourcing, food emulsifier solutions, nutraceutical phospholipids, soy protein applications"),
-    path: "/industry-solutions",
-    image: HEADER_IMG,
-    jsonLd: [
-      buildBreadcrumbSchema([
-        { name: t("common.home", "Home"), path: "/" },
-        { name: t("common.industry_solutions", "Industry Solutions"), path: "/industry-solutions" },
-      ], locale),
-    ],
-  });
+  usePageSEO({ path: "/industry-solutions" });
 
   const filtered =
     activeFilter === "All"
@@ -193,7 +148,7 @@ export default function IndustrySolutions() {
   return (
     <div>
       {/* Header */}
-      <section className="relative h-[40vh] min-h-[360px] flex items-end overflow-hidden pt-24">
+      <section className="relative min-h-[max(360px,45vh)] flex items-end overflow-hidden pt-32">
         <ResponsiveImage
           src={HEADER_IMG}
           preset="editorial"
@@ -204,9 +159,9 @@ export default function IndustrySolutions() {
           loading="eager"
           fetchPriority="high"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/65 to-black/60" />
         <div className="relative container pb-10">
-          <nav className="flex items-center gap-2 text-sm text-white/60 mb-4">
+          <nav className="flex items-center gap-2 text-sm text-white/90 mb-4">
             <Link href={buildLocalizedPath(locale, "/")} className="hover:text-white transition-colors">{t("common.home", "Home")}</Link>
             <ChevronRight className="w-3.5 h-3.5" />
             <span className="text-white">{t("common.industry_solutions", "Industry Solutions")}</span>
@@ -214,7 +169,7 @@ export default function IndustrySolutions() {
           <h1 className="font-heading font-bold text-4xl md:text-5xl text-white">
             {t("industry_page.hero_title", "Problem-to-Product Application Guide")}
           </h1>
-          <p className="text-white/70 text-lg mt-2 max-w-2xl">
+          <p className="text-white/95 text-lg mt-2 max-w-2xl">
             {t("industry_page.hero_description", "Match the formulation issue to product form, specification, documentation and buyer-side validation needs.")}
           </p>
         </div>

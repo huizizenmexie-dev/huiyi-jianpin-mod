@@ -11,7 +11,8 @@ import {
 import { getProductBySlug } from "@/lib/productData";
 import LocalizedLink from "@/components/LocalizedLink";
 import { usePageSEO } from "@/lib/usePageSEO";
-import { buildLocalizedPublicPath, useI18nContext } from "@/i18n";
+import { useI18nContext } from "@/i18n";
+import { useQuoteRequestLink } from "@/lib/quoteRequestLink";
 import { CONTACT } from "@/content/site";
 import ResponsiveImage from "@/components/ResponsiveImage";
 
@@ -21,28 +22,20 @@ export default function ProductDetail() {
   const { slug } = useParams<{ slug: string }>();
   const { t, locale } = useI18nContext();
   const product = getProductBySlug(slug || "", locale);
+  const contactQuoteFormLink = useQuoteRequestLink();
   const [showStickyCta, setShowStickyCta] = useState(false);
 
   usePageSEO({
-    path: product ? `/products/${product.slug}` : "/products",
+    path: product ? `/products/${product.slug}` : "/404",
     title: product
       ? `${product.name} | Lecprima`
       : t("product_detail.not_found_title", "Product Not Found | Lecprima"),
-    description: product
-      ? `${product.subtitle}. ${product.quickSpecs}`
-      : t(
-          "product_detail.not_found_description",
-          "The requested product could not be found."
-        ),
     image: product?.image,
   });
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [slug]);
-
-  useEffect(() => {
     const onScroll = () => setShowStickyCta(window.scrollY > 400);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -51,9 +44,9 @@ export default function ProductDetail() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-warm-ivory">
         <div className="text-center">
-          <h2 className="font-heading font-bold text-2xl text-deep-brown mb-4">
+          <h1 className="font-heading font-bold text-2xl text-deep-brown mb-4">
             {t("product_detail.not_found_heading", "Product Not Found")}
-          </h2>
+          </h1>
           <LocalizedLink
             to="/products"
             className="inline-flex items-center gap-2 text-earth-green hover:underline"
@@ -67,13 +60,13 @@ export default function ProductDetail() {
   }
 
   const emailLink = `${CONTACT_EMAIL_BASE}${encodeURIComponent(
-    `Inquiry - ${product.name} - Website`
-  )}&body=${encodeURIComponent(
-    `Please fill in:\nCompany:\nProduct: ${product.name}\nQuantity:\nMessage:`
-  )}`;
-  // Keep this existing CTA contract easy to inspect in source-based checks.
-  // prettier-ignore
-  const contactQuoteFormLink = buildLocalizedPublicPath(locale, "/contact#quoteForm");
+    `${t("contact_page.email_inquiry", "Email inquiry")} – ${product.name}`
+  )}&body=${encodeURIComponent([
+    t("contact_page.form.company", "Company"),
+    `${t("contact_page.form.product", "Product")} – ${product.name}`,
+    t("contact_page.form.monthly_quantity", "Estimated monthly quantity"),
+    t("contact_page.form.message", "Message"),
+  ].join("\n"))}`;
 
   return (
     <div className="product-detail-page">

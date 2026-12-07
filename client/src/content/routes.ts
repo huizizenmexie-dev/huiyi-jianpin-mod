@@ -3,32 +3,24 @@
  * Single source of truth for: pages, products, translation status, sitemap, SEO
  */
 
-export const LOCALES = ["en", "zh-CN", "pt-BR", "fr", "ar", "es", "ru"] as const;
-export type Locale = (typeof LOCALES)[number];
-export const DEFAULT_LOCALE: Locale = "en";
-export const RTL_LOCALES: Locale[] = ["ar"];
-export type TranslationStatus = "draft" | "reviewed" | "ready";
+import { DEFAULT_LOCALE, LOCALES, RTL_LOCALES, LOCALE_NAMES, type Locale } from "../i18n/config";
+import { INSIGHT_ARTICLES, getInsightBySlug } from "./insights-index";
+import { approvedTranslations, type TranslationStatus } from "./translation-status";
+export { DEFAULT_LOCALE, LOCALES, RTL_LOCALES, type Locale };
+export type { TranslationStatus } from "./translation-status";
 
-/**
- * Translation completion status per locale
- * true = fully translated and indexable
- * false = fallback to English, noindex
- *
- * Locale-level status means the language can publish completed route groups.
- * Route-level readiness below prevents partially translated static sections
- * such as about pages or insight listings from entering sitemap early.
- */
+// A language and its individual page or guide must both be ready for indexing.
 export const LOCALE_STATUS: Record<
   Locale,
   { label: string; status: TranslationStatus }
 > = {
-  en: { label: "English", status: "ready" },
-  "zh-CN": { label: "简体中文", status: "ready" },
-  "pt-BR": { label: "Português (Brasil)", status: "ready" },
-  fr: { label: "Français", status: "ready" },
-  ar: { label: "العربية", status: "ready" },
-  es: { label: "Español", status: "ready" },
-  ru: { label: "Русский", status: "ready" },
+  en: { label: LOCALE_NAMES["en"], status: "ready" },
+  "zh-CN": { label: LOCALE_NAMES["zh-CN"], status: "ready" },
+  "pt-BR": { label: LOCALE_NAMES["pt-BR"], status: "ready" },
+  fr: { label: LOCALE_NAMES["fr"], status: "ready" },
+  ar: { label: LOCALE_NAMES["ar"], status: "ready" },
+  es: { label: LOCALE_NAMES["es"], status: "ready" },
+  ru: { label: LOCALE_NAMES["ru"], status: "ready" },
 };
 
 /** Locales that are fully translated and should be indexed */
@@ -55,21 +47,8 @@ export const PRODUCT_SLUGS = [
 
 export type ProductSlug = (typeof PRODUCT_SLUGS)[number];
 
-/** English insight article slugs — must match insights.ts */
-export const INSIGHT_SLUGS = [
-  "phosphatidylcholine-health-supplement-guide",
-  "phosphatidylserine-brain-health-guide",
-  "water-soluble-phospholipid-powder-beverages",
-  "high-purity-lecithin-granules-guide",
-  "sunflower-lecithin-clean-label-guide",
-  "soy-lecithin-sports-nutrition-guide",
-  "phospholipid-supplements-children-guide",
-  "pc-ps-middle-aged-elderly-health-guide",
-  "soy-lecithin-plant-based-diet-guide",
-  "functional-phospholipids-food-formulation-guide",
-] as const;
-
-export type InsightSlug = (typeof INSIGHT_SLUGS)[number];
+export const INSIGHT_SLUGS = INSIGHT_ARTICLES.map(article => article.slug);
+export type { InsightSlug } from "./insights-index";
 
 /** Static page paths (without locale prefix) */
 export const PAGE_PATHS = [
@@ -85,49 +64,13 @@ export const PAGE_PATHS = [
 type PagePath = (typeof PAGE_PATHS)[number];
 
 const PAGE_ROUTE_STATUS: Record<PagePath, Partial<Record<Locale, TranslationStatus>>> = {
-  "/": {
-    en: "ready",
-    "zh-CN": "ready",
-    "pt-BR": "ready",
-    fr: "ready",
-    ar: "ready",
-    es: "ready",
-    ru: "ready",
-  },
-  "/products": {
-    en: "ready",
-    "zh-CN": "ready",
-    "pt-BR": "ready",
-    fr: "ready",
-    ar: "ready",
-    es: "ready",
-    ru: "ready",
-  },
-  "/about": {
-    en: "ready",
-  },
-  "/quality": {
-    en: "ready",
-    "zh-CN": "ready",
-    ru: "ready",
-  },
-  "/industry-solutions": {
-    en: "ready",
-    "zh-CN": "ready",
-    ru: "ready",
-  },
-  "/insights": {
-    en: "ready",
-  },
-  "/contact": {
-    en: "ready",
-    "zh-CN": "ready",
-    "pt-BR": "ready",
-    fr: "ready",
-    ar: "ready",
-    es: "ready",
-    ru: "ready",
-  },
+  "/": approvedTranslations,
+  "/products": approvedTranslations,
+  "/about": approvedTranslations,
+  "/quality": approvedTranslations,
+  "/industry-solutions": approvedTranslations,
+  "/insights": approvedTranslations,
+  "/contact": approvedTranslations,
 };
 
 export function isLocaleReady(locale: Locale): boolean {
@@ -156,4 +99,29 @@ export function pageRouteIndexableLocales(routePath: string): Locale[] {
 
 export function productRouteIndexableLocales(): Locale[] {
   return LOCALES.filter(isProductRouteReady);
+}
+
+export type SiteRoute = { locale: Locale; routePath: string; type: "page" | "product" | "insight" };
+
+export function allRoutes(): SiteRoute[] {
+  return LOCALES.flatMap(locale => [
+    ...PAGE_PATHS.map(routePath => ({ locale, routePath, type: "page" as const })),
+    ...PRODUCT_SLUGS.map(slug => ({ locale, routePath: `/products/${slug}`, type: "product" as const })),
+    ...INSIGHT_SLUGS.map(slug => ({ locale, routePath: `/insights/${slug}`, type: "insight" as const })),
+  ]);
+}
+
+export function isRouteIndexable(locale: Locale, routePath: string): boolean {
+  const path = routePath.replace(/\/$/, "") || "/";
+  if (path.startsWith("/products/")) {
+    return isProductRouteReady(locale) && PRODUCT_SLUGS.some(slug => path === `/products/${slug}`);
+  }
+  if (path.startsWith("/insights/")) {
+    return isLocaleReady(locale) && getInsightBySlug(path.slice("/insights/".length))?.localeStatus[locale] === "ready";
+  }
+  return isPageRouteReady(locale, path);
+}
+
+export function isIndexableRoute({ locale, routePath }: SiteRoute): boolean {
+  return isRouteIndexable(locale, routePath);
 }

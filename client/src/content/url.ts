@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, LOCALES, type Locale } from "./routes";
+import { DEFAULT_LOCALE, LOCALES, type Locale } from "../i18n/config";
 import { SITE_CONFIG } from "./siteConfig";
 
 type UrlSystemInput = {
@@ -69,12 +69,16 @@ export function normalizeBasePath(basePath: string) {
   return `/${clean.replace(/^\/+|\/+$/g, "")}/`;
 }
 
+function splitPathSuffix(path: string) {
+  const start = path.search(/[?#]/);
+  return start < 0 ? [path, ""] : [path.slice(0, start), path.slice(start)];
+}
+
 export function withTrailingSlash(path: string) {
-  const [pathname, hash = ""] = path.split("#", 2);
-  const [cleanPath, search = ""] = pathname.split("?", 2);
+  const [cleanPath, suffix] = splitPathSuffix(path);
   const normalized = `/${cleanPath.replace(/^\/+|\/+$/g, "")}`;
   const slashPath = normalized === "/" ? "/" : `${normalized}/`;
-  return `${slashPath}${search ? `?${search}` : ""}${hash ? `#${hash}` : ""}`;
+  return slashPath + suffix;
 }
 
 export function stripBasePath(path: string, basePath = BASE_PATH) {
@@ -91,11 +95,9 @@ export function stripBasePath(path: string, basePath = BASE_PATH) {
 
 export function stripLocale(path: string) {
   const withoutBase = stripBasePath(path);
-  const [pathAndSearch, hash = ""] = withoutBase.split("#", 2);
-  const [pathname, search = ""] = pathAndSearch.split("?", 2);
+  const [pathname, suffix] = splitPathSuffix(withoutBase);
   const clean = withTrailingSlash(pathname);
   const segments = clean.split("/").filter(Boolean);
-  const suffix = `${search ? `?${search}` : ""}${hash ? `#${hash}` : ""}`;
 
   if (LOCALES.includes(segments[0] as Locale)) {
     return `${withTrailingSlash(`/${segments.slice(1).join("/")}`)}${suffix}`;

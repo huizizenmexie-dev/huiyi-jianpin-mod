@@ -1,22 +1,11 @@
 import { useEffect } from "react";
-import { useI18nContext, type Locale } from "@/i18n";
-import { buildCanonicalUrl } from "@/content/url";
-import {
-  CONTACT,
-  LIAOCHENG_FACILITY,
-  SITE_BRAND_NAME,
-  SITE_BRAND_STATEMENT,
-  SITE_LEGAL_NAME,
-  SITE_LEGAL_NAME_ZH,
-} from "@/content/site";
-
+import { useI18nContext } from "@/i18n";
 interface SEOData {
   title?: string;
   description?: string;
   keywords?: string;
   path: string;
   image?: string;
-  jsonLd?: object[];
 }
 
 const MANAGED_ATTR = "data-managed-seo";
@@ -86,17 +75,26 @@ function removeStaleJsonLd(nextIds: Set<string>) {
 }
 
 export function usePageSEO(seoData: SEOData) {
-  const { locale } = useI18nContext();
+  const { locale, t, loading } = useI18nContext();
 
   useEffect(() => {
+    if (loading) return;
+    if (seoData.path === "/404") {
+      document.querySelectorAll('[data-managed-seo="route"]').forEach(node => node.remove());
+      document.title = seoData.title || "404 | Lecprima";
+      setMetaTag("robots", "noindex,follow");
+      return;
+    }
     let active = true;
 
-    void import("@/content/seo").then(({ resolveRouteSEO }) => {
+    const resolver = seoData.path.startsWith("/products/") ? import("@/content/seo") : import("@/content/routeSeo");
+    void resolver.then(({ resolveRouteSEO }) => {
       if (!active) return;
 
       const seo = resolveRouteSEO({
         locale,
         routePath: seoData.path,
+        translate: t,
         title: seoData.title,
         description: seoData.description,
         keywords: seoData.keywords,
@@ -105,9 +103,8 @@ export function usePageSEO(seoData: SEOData) {
 
       document.title = seo.title;
       setMetaTag("description", seo.description);
-      if (seo.keywords) {
-        setMetaTag("keywords", seo.keywords);
-      }
+      if (seo.keywords) setMetaTag("keywords", seo.keywords);
+      else document.querySelector('meta[name="keywords"][data-managed-seo="route"]')?.remove();
 
       setMetaTag("robots", seo.robots);
       setLinkTag("canonical", seo.canonical);
@@ -128,9 +125,6 @@ export function usePageSEO(seoData: SEOData) {
         setMetaTag("og:image", seo.og.image, "property");
       }
 
-      document.documentElement.lang = locale;
-      document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
-
       const nextJsonLdIds = new Set(seo.jsonLd.map((entry) => entry.id));
       removeStaleJsonLd(nextJsonLdIds);
       for (const entry of seo.jsonLd) {
@@ -141,81 +135,5 @@ export function usePageSEO(seoData: SEOData) {
     return () => {
       active = false;
     };
-  }, [seoData.description, seoData.image, seoData.keywords, seoData.path, seoData.title, locale]);
-}
-
-export function buildBreadcrumbSchema(items: Array<{ name: string; path: string }>, locale: Locale): object {
-  return {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: items.map((item, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: item.name,
-      item: buildCanonicalUrl(locale, item.path),
-    })),
-  };
-}
-
-export function buildOrganizationSchema(): object {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: SITE_LEGAL_NAME,
-    url: buildCanonicalUrl("en", "/").replace(/\/en\/$/, ""),
-    logo: buildCanonicalUrl("en", "/logo.png"),
-    legalName: SITE_LEGAL_NAME,
-    alternateName: [SITE_LEGAL_NAME_ZH, "Huiyi Jianpin"],
-    description: SITE_BRAND_STATEMENT,
-    brand: {
-      "@type": "Brand",
-      name: SITE_BRAND_NAME,
-    },
-    contactPoint: {
-      "@type": "ContactPoint",
-      telephone: CONTACT.phone.replace(/\s+/g, ""),
-      contactType: "sales",
-      availableLanguage: ["English", "Chinese", "Portuguese", "French", "Arabic", "Spanish"],
-    },
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Harbin",
-      addressRegion: "Heilongjiang",
-      addressCountry: "CN",
-    },
-    location: {
-      "@type": "Place",
-      name: LIAOCHENG_FACILITY.name,
-      address: LIAOCHENG_FACILITY.address,
-      additionalProperty: {
-        "@type": "PropertyValue",
-        name: "Manufacturing and export relationship",
-        value: SITE_BRAND_STATEMENT,
-      },
-    },
-  };
-}
-
-export function buildProductSchema(product: {
-  name: string;
-  description: string;
-  image?: string;
-  sku?: string;
-}): object {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    description: product.description,
-    image: product.image,
-    sku: product.sku,
-    brand: {
-      "@type": "Brand",
-      name: SITE_BRAND_NAME,
-    },
-    manufacturer: {
-      "@type": "Organization",
-      name: SITE_LEGAL_NAME,
-    },
-  };
+  }, [seoData.description, seoData.image, seoData.keywords, seoData.path, seoData.title, locale, t, loading]);
 }

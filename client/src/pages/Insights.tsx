@@ -5,8 +5,8 @@ import { ArrowRight, ChevronRight, FileText } from "lucide-react";
 import {
   INSIGHT_ARTICLES,
   getInsightContent,
-  insightRoute,
-} from "@/content/insights";
+  insightPath,
+} from "@/content/insights-index";
 import { usePageSEO } from "@/lib/usePageSEO";
 import { useI18nContext, buildLocalizedPath } from "@/i18n";
 
@@ -15,28 +15,13 @@ const HEADER_IMG = SITE_IMAGES.harvest;
 export default function Insights() {
   const { locale, t } = useI18nContext();
   const readyArticles = INSIGHT_ARTICLES.filter(
-    article => article.localeStatus.en === "ready"
+    article => article.localeStatus[locale] === "ready"
   );
 
-  usePageSEO({
-    path: "/insights",
-    title: t(
-      "insights_page.seo_title",
-      "Phospholipid & Lecithin Insights | PC, PS and Food Formulation Guides"
-    ),
-    description: t(
-      "insights_page.seo_description",
-      "Read crawlable B2B guides on phosphatidylcholine, phosphatidylserine, lecithin, clean-label ingredients, functional beverages and food formulation."
-    ),
-    keywords: t(
-      "insights_page.seo_keywords",
-      "phospholipid insights, phosphatidylcholine guide, phosphatidylserine guide, lecithin procurement guide, functional food formulation"
-    ),
-    image: HEADER_IMG,
-  });
+  usePageSEO({ path: "/insights" });
 
   return (
-    <main className="bg-warm-ivory">
+    <div className="min-w-0 bg-warm-ivory [overflow-wrap:anywhere]">
       <section className="relative flex min-h-[300px] items-end overflow-hidden pt-24">
         <ResponsiveImage
           src={HEADER_IMG}
@@ -48,7 +33,7 @@ export default function Insights() {
           loading="eager"
           fetchPriority="high"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-black/10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/65 to-black/60" />
         <div className="container relative pb-10">
           <nav className="mb-4 flex items-center gap-2 text-sm text-white/65">
             <Link
@@ -120,12 +105,10 @@ export default function Insights() {
               return (
                 <Link
                   key={article.slug}
-                  href={buildLocalizedPath(
-                    locale,
-                    insightRoute(locale, article.slug)
-                  )}
+                  href={buildLocalizedPath(locale, insightPath(article.slug))}
+                  className="min-w-0"
                 >
-                  <article className="group flex h-full flex-col rounded-lg border border-border bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-earth-green hover:shadow-lg">
+                  <article lang={locale} className="group flex h-full min-w-0 flex-col rounded-lg border border-border bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-earth-green hover:shadow-lg">
                     <div className="mb-4 flex items-start justify-between gap-4">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-soft-green text-earth-green">
                         <FileText className="h-5 w-5" aria-hidden="true" />
@@ -163,6 +146,6 @@ export default function Insights() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

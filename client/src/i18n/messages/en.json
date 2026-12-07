@@ -108,7 +108,7 @@
       "Liquid Emulsifier Systems",
       "Dry Emulsifier Systems",
       "High-Purity Lipid Systems",
-      "Allergen-Free Sunflower Systems",
+      "Sunflower Lecithin",
       "Protein & Texture Systems",
       "Prebiotic & Dietary Fiber Systems"
     ],
@@ -172,7 +172,7 @@
       "liquid": "Liquid",
       "powder": "Powder",
       "high_purity": "High-Purity",
-      "allergen_free": "Allergen-Free",
+      "allergen_free": "Sunflower",
       "protein_fiber": "Protein / Fiber / Oligosaccharides"
     }
   },
@@ -314,29 +314,29 @@
     "breadcrumb": "Quality & Compliance",
     "hero_title": "Quality Documents for Formulation Confidence",
     "hero_description": "COA, TDS, certificate and batch inputs for supplier qualification.",
-    "certifications_eyebrow": "Globally Recognized",
-    "certifications_title": "Certifications",
+    "certifications_eyebrow": "Supplier qualification",
+    "certifications_title": "Certificate scope",
     "certifications_description": "Certificates, COA, TDS and related records help QA and procurement teams verify supplier fit before formulation trials and production discussions.",
     "certifications": [
       {
         "name": "ISO 22000:2018",
-        "desc": "Food Safety Management System - Full production lines"
+        "desc": "Ask which site and product grades are covered."
       },
       {
         "name": "FSSC 22000",
-        "desc": "GFSI Recognized - Full production lines"
+        "desc": "Check the certified activity and expiry date."
       },
       {
         "name": "HACCP",
-        "desc": "Hazard Analysis Critical Control Points - Full production lines"
+        "desc": "Request the plan applicable to the selected process."
       },
       {
         "name": "Halal Certification",
-        "desc": "Selected product lines"
+        "desc": "Confirm the grade, certifier and destination market."
       },
       {
         "name": "Non-GMO IP",
-        "desc": "Identity Preserved - Designated grades"
+        "desc": "Request the identity preservation record for your grade."
       }
     ],
     "qc_eyebrow": "Rigorous Testing",
@@ -371,8 +371,8 @@
     "traceability_title": "Traceability Chain",
     "traceability": [
       {
-        "title": "Heilongjiang Non-GMO Farm",
-        "desc": "Identity Preserved sourcing from certified farms"
+        "title": "Raw material origin",
+        "desc": "Request the source declaration for the lot."
       },
       {
         "title": "IP Segregated Handling",
@@ -392,35 +392,36 @@
       }
     ],
     "documents_eyebrow": "Technical Resources",
-    "documents_title": "Documentation Download Center",
-    "documents_description": "COA, certificate files, inspection reports and standards help buyers verify documented phospholipid inputs before purchase or sample evaluation.",
+    "documents_title": "Technical documents",
+    "documents_description": "Request a current certificate or a report for the lot you are evaluating. Use the official registers to check the production site and scope. The food additive standard links to the national standards catalogue.",
     "documents": [
       {
-        "name": "FSSC 22000 Certificate",
-        "desc": "Food safety system certification copy"
+        "name": "FSSC 22000 Certificate"
       },
       {
-        "name": "ISO 22000 Certificate",
-        "desc": "Food safety management system certificate"
+        "name": "ISO 22000 Certificate"
       },
       {
-        "name": "HACCP Certificate",
-        "desc": "Hazard analysis and critical control points certification"
+        "name": "HACCP Certificate"
       },
       {
-        "name": "Container Inspection Report",
-        "desc": "Loading and container inspection documentation"
+        "name": "Container Inspection Report"
       },
       {
-        "name": "GB 1886.358-2022 Standard",
-        "desc": "Applicable China national standard reference"
+        "name": "GB 1886.358-2022 Standard"
       },
       {
-        "name": "Non-GMO Testing Report 1SP",
-        "desc": "Reference report for HXY-1SP grade"
+        "name": "Non-GMO Testing Report 1SP"
+      },
+      {
+        "name": "Liquid soy lecithin non-GMO test report"
       }
     ],
-    "open_fssc": "Open FSSC 22000 Certificate"
+    "request_document": "Request this document",
+    "view_standard": "View the standard record",
+    "request_lot_report": "Ask about a specific lot",
+    "fssc_lookup": "Search the FSSC public register",
+    "cnas_lookup": "How to check a certificate in China"
   },
   "insights_page": {
     "seo_title": "Phospholipid & Lecithin Insights | PC, PS and Food Formulation Guides",
@@ -443,15 +444,13 @@
     "seo_keywords": "lecithin technical data request, phospholipid quote request, COA TDS lecithin, lecithin sample request, Lecprima contact",
     "hero_subtitle": "From Heilongjiang Black Soil",
     "hero_title": "Contact Lecprima",
-    "hero_description": "Tell us your application, target dosage, required specification, and supply timeline. Our team will respond within 1 business day.",
-    "brand_statement": "Lecprima is a global B2B brand operated by Harbin Huiyi Jianpin Import & Export Trade Co., Ltd. We operate our own manufacturing facility in Liaocheng, Shandong, China, providing global customers with reliable production, quality management and export services.",
-    "facility_operator_statement": "We operate our own manufacturing facility in Liaocheng, Shandong, China, providing global customers with reliable production, quality management and export services.",
+    "hero_description": "For quotes or samples, describe your application, target specification, estimated monthly volume and destination. For a particular document or a technical question, use the message form below.",
     "hero_image_alt": "Illustrative arrangement of liquid, powder and granular ingredient samples",
     "company_name": "Harbin Huiyi Jianpin Import & Export Trade Co., Ltd.",
     "headquarters": "Headquarters",
     "headquarters_address": "Harbin, Heilongjiang Province, China",
     "factory": "Liaocheng Manufacturing Facility",
-    "factory_address": "Liaocheng, Shandong Province, China (7,000㎡ GMP)",
+    "factory_address": "Liaocheng, Shandong Province, China",
     "whatsapp_wechat": "WhatsApp / WeChat",
     "email": "Email",
     "business_hours": "Business Hours",
@@ -469,7 +468,7 @@
       "product": "Product of Interest",
       "product_placeholder": "Soy lecithin, PC, PS...",
       "application": "Application / Industry",
-      "application_placeholder": "Food, Pharma, Cosmetics...",
+      "application_placeholder": "Food, beverages, personal care…",
       "monthly_quantity": "Estimated Monthly Quantity",
       "monthly_quantity_placeholder": "100 kg, 1 ton, 10 tons...",
       "port": "Destination Port / Incoterm",
@@ -489,7 +488,7 @@
       "submit_quote": "Submit Quote Request",
       "send_inquiry": "Send Inquiry",
       "sending": "Sending...",
-      "success": "Thank you! We will reply within 24 hours.",
+      "success": "Thank you. Your message has been sent.",
       "error": "Something went wrong. Please try again.",
       "error_required": "Please complete required fields with a valid email."
     }
@@ -497,7 +496,6 @@
   "footer": {
     "brand_name": "Lecprima",
     "company_name": "Harbin Huiyi Jianpin Import & Export Trade Co., Ltd.",
-    "brand_statement": "Lecprima is a global B2B brand operated by Harbin Huiyi Jianpin Import & Export Trade Co., Ltd. We operate our own manufacturing facility in Liaocheng, Shandong, China, providing global customers with reliable production, quality management and export services.",
     "tagline": "From Black Soil to Global Health.",
     "quick_links": "Quick Links",
     "contact": "Contact",
@@ -518,8 +516,8 @@
     "story_paragraphs": [
       "Lecprima is a global B2B brand operated by Harbin Huiyi Jianpin Import & Export Trade Co., Ltd. We operate our own manufacturing facility in Liaocheng, Shandong, China, providing global customers with reliable production, quality management and export services.",
       "From Harbin and Liaocheng, Lecprima connects export service, production planning, quality management and documentation for global B2B buyers of soy lecithin, phospholipids and soy ingredient systems.",
-      "The Liaocheng manufacturing facility includes a 7,000㎡ GMP-certified workshop in Shandong Province, operating three independent computer-controlled automated production lines with an annual processing capacity of 10,000 tons for soy lecithin series products.",
-      "We maintain full quality control from seed to shipment: raw materials sourced from Heilongjiang Non-GMO Identity Preserved (IP) farms; production executed under ISO 22000, FSSC 22000, and HACCP systems. Every batch undergoes rigorous testing for Acetone Insoluble, Acid Value, Peroxide Value, and Heavy Metals, with traceable Certificates of Analysis provided."
+      "The Liaocheng manufacturing facility includes a 7,000 m² production workshop in Shandong Province, operating three independent computer-controlled automated production lines with an annual processing capacity of 10,000 tons for soy lecithin series products.",
+      "For supplier qualification, request the current ISO 22000 or FSSC 22000 certificate and check the facility, product scope and expiry date. Ask for the lot COA to review acetone insolubles, acid value, peroxide value and heavy metals."
     ],
     "story_image_alt": "Illustrative laboratory scene with liquid and powder ingredient samples",
     "stats": {

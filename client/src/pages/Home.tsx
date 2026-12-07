@@ -13,17 +13,13 @@ import {
   ClipboardCheck,
   FlaskConical,
 } from "lucide-react";
-import {
-  usePageSEO,
-  buildBreadcrumbSchema,
-  buildOrganizationSchema,
-} from "@/lib/usePageSEO";
+import { usePageSEO } from "@/lib/usePageSEO";
 import {
   useI18nContext,
   buildLocalizedPath,
   buildLocalizedPublicPath,
 } from "@/i18n";
-import { getProducts } from "@/lib/productData";
+import { getProductDirectory } from "@/lib/productDirectory";
 import { SITE_IMAGES } from "@/content/media";
 import ResponsiveImage from "@/components/ResponsiveImage";
 
@@ -32,7 +28,7 @@ const systemProductIds = [1, 2, 4, 6, 8, 7];
 
 export default function Home() {
   const { t, locale } = useI18nContext();
-  const products = getProducts(locale);
+  const products = getProductDirectory(locale);
   const APPLICATION_FIT_LINK = buildLocalizedPublicPath(
     locale,
     "/industry-solutions#application-fit-lecithin"
@@ -44,29 +40,7 @@ export default function Home() {
     "/contact#inquiryForm"
   );
 
-  usePageSEO({
-    title: t(
-      "homepage.seo_title",
-      "Lecithin & Phospholipid Ingredients | Lecprima"
-    ),
-    description: t(
-      "homepage.seo_description",
-      "Compare lecithin and phospholipid ingredients by application, specification and documentation needs."
-    ),
-    keywords: t(
-      "homepage.seo_keywords",
-      "soy lecithin, phospholipids, phosphatidylcholine, Lecprima"
-    ),
-    path: "/",
-    image: SITE_IMAGES.hero,
-    jsonLd: [
-      buildOrganizationSchema(),
-      buildBreadcrumbSchema(
-        [{ name: t("common.home", "Home"), path: "/" }],
-        locale
-      ),
-    ],
-  });
+  usePageSEO({ path: "/" });
 
   const formulationProblems = [
     {
