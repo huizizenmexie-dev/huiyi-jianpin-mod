@@ -35,30 +35,30 @@ export const evidenceLedger: EvidenceLedgerEntry[] = [
   {
     claimId: "cert-fssc-22000-public-certificate",
     exactPublicWording: "FSSC 22000",
-    productGrade: "Small packaging production and sales of soy protein, soy fiber and soy oligosaccharides as separate categories",
-    sourceDocument: "Quality page certificate download center",
-    sourceOwner: "Business owner review required",
-    sourceDate: "2026-07-01",
+    productGrade: "Soy phospholipids and small-pack soy products as specified on the supplied scan",
+    sourceDocument: "Owner-supplied bilingual V5.1 scan. The printed registration date follows the FSSC V5.1 withdrawal deadline. Current register entry requested.",
+    sourceOwner: "Shandong Lanhe Biotechnology Co., Ltd.",
+    sourceDate: "2025-12-17",
     applicableMarket: "Global B2B website",
     verificationStatus: "reviewed",
-    reviewer: "Pending business owner confirmation",
-    expiryDate: "Pending certificate expiry extraction",
-    pageUsage: ["/quality/"],
-    publicationStatus: "publishable",
+    reviewer: "Scan checked against the FSSC transition schedule on 2026-12-07",
+    expiryDate: "2028-12-16 printed; current FSSC status unconfirmed",
+    pageUsage: [],
+    publicationStatus: "do-not-publish",
   },
   {
     claimId: "cert-iso-22000-public-certificate",
     exactPublicWording: "ISO 22000",
     productGrade: "Product grades with documented certificate scope",
-    sourceDocument: "Quality page certificate download center",
+    sourceDocument: "Current certificate and applicable scope requested from owner",
     sourceOwner: "Business owner review required",
     sourceDate: "2026-07-01",
     applicableMarket: "Global B2B website",
     verificationStatus: "reviewed",
     reviewer: "Pending business owner confirmation",
     expiryDate: "Pending certificate expiry extraction",
-    pageUsage: ["/quality/"],
-    publicationStatus: "publishable",
+    pageUsage: [],
+    publicationStatus: "do-not-publish",
   },
   {
     claimId: "high-risk-performance-percentages",
@@ -91,5 +91,5 @@ export const evidenceLedger: EvidenceLedgerEntry[] = [
 ];
 
 export function getPublishableClaims() {
-  return evidenceLedger.filter((claim) => claim.publicationStatus === "publishable");
+  return evidenceLedger.filter(claim => claim.publicationStatus === "publishable" && claim.verificationStatus === "approved");
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_LOCALE } from "./routes";
+import { allRoutes, DEFAULT_LOCALE, LOCALES, LOCALE_STATUS, isRouteIndexable } from "./routes";
+import { getInsightBySlug } from "./insights-index";
 import { createUrlSystem } from "./url";
 import { resolveRouteSEO } from "./seo";
 
@@ -11,18 +12,33 @@ describe("route SEO resolver", () => {
   const brandStatement =
     "Lecprima is a global B2B brand operated by Harbin Huiyi Jianpin Import & Export Trade Co., Ltd. We operate our own manufacturing facility in Liaocheng, Shandong, China, providing global customers with reliable production, quality management and export services.";
 
-  it("keeps non-ready localized routes self-canonical and out of alternates", () => {
-    const seo = resolveRouteSEO({
-      locale: "ar",
-      routePath: "/about",
-      urls,
-    });
+  it("indexes every approved content route with all seven localized alternates", () => {
+    for (const { locale, routePath } of allRoutes()) {
+      const seo = resolveRouteSEO({ locale, routePath, urls });
+      expect(seo.robots).toBe("index,follow");
+      expect(seo.alternates).toHaveLength(LOCALES.length + 1);
+      for (const language of LOCALES) {
+        expect(seo.alternates).toContainEqual({ hreflang: language, href: urls.canonicalUrl(language, routePath) });
+      }
+    }
+    expect(isRouteIndexable("en", "/404")).toBe(false);
+    expect(isRouteIndexable("en", "/insights/unknown-guide")).toBe(false);
+    expect(isRouteIndexable("en", "/products/unknown-grade")).toBe(false);
+  });
 
-    expect(seo.robots).toBe("noindex,follow");
-    expect(seo.canonical).toBe(
-      "https://example.com/site-preview/ar/about/"
-    );
-    expect(seo.alternates).toEqual([]);
+  it("keeps a language under review self-canonical and out of alternates", () => {
+    const current = LOCALE_STATUS.ar.status;
+    try {
+      LOCALE_STATUS.ar.status = "reviewed";
+      const seo = resolveRouteSEO({ locale: "ar", routePath: "/about", urls });
+      expect(seo.robots).toBe("noindex,follow");
+      expect(seo.canonical).toBe("https://example.com/site-preview/ar/about/");
+      expect(seo.alternates).toEqual([]);
+      const english = resolveRouteSEO({ locale: "en", routePath: "/about", urls });
+      expect(english.alternates.map(link => link.hreflang)).not.toContain("ar");
+    } finally {
+      LOCALE_STATUS.ar.status = current;
+    }
   });
 
   it("emits x-default only for ready English routes", () => {
@@ -186,15 +202,22 @@ describe("route SEO resolver", () => {
     expect(serialized).not.toContain("@bohrium");
   });
 
-  it("does not emit Article JSON-LD for non-indexable localized insight pages", () => {
-    const seo = resolveRouteSEO({
-      locale: "zh-CN",
-      routePath: "/zh-CN/insights/phosphatidylcholine-health-supplement-guide",
-      urls,
-    });
-
-    expect(seo.robots).toBe("noindex,follow");
-    expect(seo.jsonLd.map(entry => entry.id)).not.toContain("ld-article");
+  it("only emits localized Article data for a guide approved in that language", () => {
+    const slug = "phosphatidylcholine-health-supplement-guide";
+    const article = getInsightBySlug(slug)!;
+    const routePath = "/zh-CN/insights/" + slug;
+    const approved = article.localeStatus;
+    try {
+      const live = resolveRouteSEO({ locale: "zh-CN", routePath, urls });
+      expect(live.robots).toBe("index,follow");
+      expect(live.jsonLd.find(entry => entry.id === "ld-article")?.data).toMatchObject({ inLanguage: "zh-CN" });
+      article.localeStatus = { ...approved, "zh-CN": "draft" };
+      const draft = resolveRouteSEO({ locale: "zh-CN", routePath, urls });
+      expect(draft.robots).toBe("noindex,follow");
+      expect(draft.jsonLd.map(entry => entry.id)).not.toContain("ld-article");
+    } finally {
+      article.localeStatus = approved;
+    }
   });
 
   it("frames ready page SEO around formulation problems instead of supply disruption", () => {
@@ -272,7 +295,8 @@ describe("route SEO resolver", () => {
     ) as Record<string, any>;
 
     expect(seo.title).toContain("Система жидкого соевого лецитина");
-    expect(seo.description).toContain("Фосфолипиды");
+    expect(seo.description).toContain("жидкого соевого лецитина");
+    expect(schemas["ld-product"].description).toBe(seo.description);
     expect(schemas["ld-product"].name).toBe(
       "Система жидкого соевого лецитина"
     );

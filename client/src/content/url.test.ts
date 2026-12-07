@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import { createUrlSystem, normalizeBasePath, normalizeSiteOrigin } from "./url";
 import { readFileSync } from "node:fs";
 
+it("preserves query and fragment characters in localized links", () => {
+  const urls = createUrlSystem({ siteOrigin: "https://example.com", basePath: "/preview/" });
+  expect(urls.publicPath("pt-BR", "/es/contact?next=one?two#quoteForm")).toBe("/preview/pt-BR/contact/?next=one?two#quoteForm");
+});
+
 describe("site URL system", () => {
   it("normalizes origins and deployment base paths", () => {
     expect(normalizeSiteOrigin("https://example.com/")).toBe("https://example.com");

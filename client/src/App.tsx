@@ -1,172 +1,68 @@
-import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import NotFound from "@/pages/NotFound";
-import { Route, Router as WouterRouter, Switch, useLocation } from "wouter";
-import React, { lazy, Suspense, useEffect } from "react";
+import { ComponentType, lazy, Suspense, useEffect } from "react";
+import { Route, Router, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
-import { ThemeProvider } from "./contexts/ThemeContext";
 import Layout from "./components/Layout";
-import { I18nProvider, useI18nContext, DEFAULT_LOCALE, buildLocalizedPath, isValidLocale } from "@/i18n";
-import { ROUTER_BASE_PATH, stripBasePath } from "@/content/url";
+import NotFound from "./pages/NotFound";
+import { DEFAULT_LOCALE, I18nProvider, buildLocalizedPath, isValidLocale } from "./i18n";
+import { ROUTER_BASE_PATH } from "./content/url";
 
-const Home = lazy(() => import("./pages/Home"));
-const About = lazy(() => import("./pages/About"));
-const Products = lazy(() => import("./pages/Products"));
-const ProductDetail = lazy(() => import("./pages/ProductDetail"));
-const IndustrySolutions = lazy(() => import("./pages/IndustrySolutions"));
-const Quality = lazy(() => import("./pages/Quality"));
-const Contact = lazy(() => import("./pages/Contact"));
-const Insights = lazy(() => import("./pages/Insights"));
-const InsightsArticle = lazy(() => import("./pages/InsightsArticle"));
+const pageLoaders = [
+  { path: "/:lang/", load: () => import("./pages/Home") },
+  { path: "/:lang/about", load: () => import("./pages/About") },
+  { path: "/:lang/products", load: () => import("./pages/Products") },
+  { path: "/:lang/products/:slug", load: () => import("./pages/ProductDetail") },
+  { path: "/:lang/industry-solutions", load: () => import("./pages/IndustrySolutions") },
+  { path: "/:lang/quality", load: () => import("./pages/Quality") },
+  { path: "/:lang/contact", load: () => import("./pages/Contact") },
+  { path: "/:lang/insights", load: () => import("./pages/Insights") },
+  { path: "/:lang/insights/:slug", load: () => import("./pages/InsightsArticle") },
+] as const;
 
-// Loading fallback component
-function LoadingFallback() {
-  return (
-    <div className="flex items-center justify-center min-h-screen">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
-    </div>
-  );
+type PageRoute = { path: (typeof pageLoaders)[number]["path"]; Page: ComponentType };
+const clientRoutes: PageRoute[] = pageLoaders.map(({ path, load }) => ({ path, Page: lazy(load) }));
+
+// The generator resolves the same components before rendering, so the initial
+// HTML contains the page itself. Browser navigation still loads pages on demand.
+export function loadStaticRoutes(): Promise<PageRoute[]> {
+  return Promise.all(pageLoaders.map(async ({ path, load }) => ({ path, Page: (await load()).default })));
 }
 
-// Redirect component for root path
-function RootRedirect() {
-  const [, setLocation] = useLocation();
+function Loading() {
+  return <div className="flex min-h-screen items-center justify-center" aria-busy="true">
+    <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-green-600" />
+  </div>;
+}
 
+function DefaultRedirect({ root = false }: { root?: boolean }) {
+  const [location, navigate] = useLocation();
   useEffect(() => {
-    // Redirect to default language
-    setLocation(buildLocalizedPath(DEFAULT_LOCALE, "/"));
-  }, [setLocation]);
-
-  return <LoadingFallback />;
+    const path = root ? "/" : location.replace(/^\/[^/]+/, "") || "/";
+    navigate(buildLocalizedPath(DEFAULT_LOCALE, path) + window.location.search + window.location.hash, { replace: true });
+  }, [root, location, navigate]);
+  return <Loading />;
 }
 
-// Locale guard component - redirects invalid locales to /en/
-function LocaleGuard({ children, params }: { children: React.ReactNode; params: { lang: string } }) {
-  const [, setLocation] = useLocation();
-
-  useEffect(() => {
-    const lang = params.lang;
-
-    // Check if locale is valid
-    if (!isValidLocale(lang)) {
-      // Get current path without locale
-      const currentPath = stripBasePath(window.location.pathname);
-      const pathWithoutLocale = currentPath.replace(/^\/[^/]+/, "") || "/";
-      // Redirect to default locale
-      setLocation(buildLocalizedPath(DEFAULT_LOCALE, pathWithoutLocale), { replace: true });
-    }
-  }, [params.lang, setLocation]);
-
-  // If locale is valid, render children
-  if (isValidLocale(params.lang)) {
-    return <>{children}</>;
-  }
-
-  // Otherwise show loading while redirecting
-  return <LoadingFallback />;
-}
-
-function Router() {
-  useLocation();
-  useI18nContext();
-
-  // make sure to consider if you need authentication for certain routes
-  return (
-    <Layout>
-      <Suspense fallback={<LoadingFallback />}>
-        <Switch>
-          {/* Language-prefixed routes with locale guard */}
-          <Route path="/:lang/">
-            {(params) => (
-              <LocaleGuard params={params}>
-                <Home />
-              </LocaleGuard>
-            )}
-          </Route>
-          <Route path="/:lang/about">
-            {(params) => (
-              <LocaleGuard params={params}>
-                <About />
-              </LocaleGuard>
-            )}
-          </Route>
-          <Route path="/:lang/products">
-            {(params) => (
-              <LocaleGuard params={params}>
-                <Products />
-              </LocaleGuard>
-            )}
-          </Route>
-          <Route path="/:lang/products/:slug">
-            {(params) => (
-              <LocaleGuard params={params}>
-                <ProductDetail />
-              </LocaleGuard>
-            )}
-          </Route>
-          <Route path="/:lang/industry-solutions">
-            {(params) => (
-              <LocaleGuard params={params}>
-                <IndustrySolutions />
-              </LocaleGuard>
-            )}
-          </Route>
-          <Route path="/:lang/quality">
-            {(params) => (
-              <LocaleGuard params={params}>
-                <Quality />
-              </LocaleGuard>
-            )}
-          </Route>
-          <Route path="/:lang/contact">
-            {(params) => (
-              <LocaleGuard params={params}>
-                <Contact />
-              </LocaleGuard>
-            )}
-          </Route>
-          <Route path="/:lang/insights">
-            {(params) => (
-              <LocaleGuard params={params}>
-                <Insights />
-              </LocaleGuard>
-            )}
-          </Route>
-          <Route path="/:lang/insights/:slug">
-            {(params) => (
-              <LocaleGuard params={params}>
-                <InsightsArticle />
-              </LocaleGuard>
-            )}
-          </Route>
-
-          {/* Redirect root to default language */}
-          <Route path="/" component={RootRedirect} />
-
-          {/* 404 */}
-          <Route path="/404" component={NotFound} />
-          <Route component={NotFound} />
-        </Switch>
-      </Suspense>
-    </Layout>
-  );
-}
-
-function App({ ssrPath }: { ssrPath?: string } = {}) {
+export default function App({ ssrPath, routes = clientRoutes }: { ssrPath?: string; routes?: PageRoute[] } = {}) {
   return (
     <ErrorBoundary>
-      <WouterRouter ssrPath={ssrPath} base={ROUTER_BASE_PATH || undefined}>
+      <Router ssrPath={ssrPath} base={ROUTER_BASE_PATH || undefined}>
         <I18nProvider>
-          <ThemeProvider defaultTheme="light">
-            <TooltipProvider>
-              <Toaster />
-              <Router />
-            </TooltipProvider>
-          </ThemeProvider>
+          <Layout>
+            <Suspense fallback={<Loading />}>
+              <Switch>
+                <Route path="/" component={() => <DefaultRedirect root />} />
+                <Route path="/404" component={NotFound} />
+                {routes.map(({ path, Page }) => (
+                  <Route key={path} path={path}>
+                    {params => isValidLocale(params.lang ?? "") ? <Page /> : <DefaultRedirect />}
+                  </Route>
+                ))}
+                <Route component={NotFound} />
+              </Switch>
+            </Suspense>
+          </Layout>
         </I18nProvider>
-      </WouterRouter>
+      </Router>
     </ErrorBoundary>
   );
 }
-
-export default App;

@@ -1,23 +1,12 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { Writable } from "node:stream";
-import { renderToPipeableStream } from "react-dom/server";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { renderToString, renderToStaticMarkup } from "react-dom/server";
 import React from "react";
-import App from "../client/src/App";
+import App, { loadStaticRoutes } from "../client/src/App";
+import { NotFoundContent } from "../client/src/pages/NotFound";
 import {
-  DEFAULT_LOCALE,
-  LOCALES,
-  LOCALE_STATUS,
-  PAGE_PATHS,
-  INSIGHT_SLUGS,
-  PRODUCT_SLUGS,
-  RTL_LOCALES,
-  isPageRouteReady,
-  isProductRouteReady,
-  type Locale,
+  DEFAULT_LOCALE, RTL_LOCALES, allRoutes, isIndexableRoute, type Locale, type SiteRoute as RouteConfig,
 } from "../client/src/content/routes";
-import { getInsightBySlug } from "../client/src/content/insights";
 import { resolveRouteSEO } from "../client/src/content/seo";
 import { buildCanonicalUrl, buildPublicPath, buildRoutePath, buildSitemapUrl } from "../client/src/content/url";
 import { getTranslationValue } from "../client/src/i18n/loadTranslations";
@@ -26,30 +15,6 @@ import { getMessagesSync } from "../client/src/i18n/messages.sync";
 
 const ROOT = join(import.meta.dirname, "..");
 const DIST = join(ROOT, "dist", "public");
-
-type RouteType = "page" | "product" | "insight";
-
-type RouteConfig = {
-  locale: Locale;
-  routePath: string;
-  type: RouteType;
-};
-
-function routeConfigs(): RouteConfig[] {
-  const routes: RouteConfig[] = [];
-  for (const locale of LOCALES) {
-    for (const routePath of PAGE_PATHS) {
-      routes.push({ locale, routePath, type: "page" });
-    }
-    for (const slug of PRODUCT_SLUGS) {
-      routes.push({ locale, routePath: `/products/${slug}`, type: "product" });
-    }
-    for (const slug of INSIGHT_SLUGS) {
-      routes.push({ locale, routePath: `/insights/${slug}`, type: "insight" });
-    }
-  }
-  return routes;
-}
 
 function relativeOutputPath(locale: Locale, routePath: string) {
   const route = buildRoutePath(locale, routePath).replace(/^\/|\/$/g, "");
@@ -93,6 +58,7 @@ function headFor(route: RouteConfig) {
   return [
     `<title>${escapeHtml(seo.title)}</title>`,
     `<meta data-managed-seo="route" name="description" content="${escapeHtml(seo.description)}" />`,
+    seo.keywords ? `<meta data-managed-seo="route" name="keywords" content="${escapeHtml(seo.keywords)}" />` : "",
     `<meta data-managed-seo="route" name="robots" content="${seo.robots}" />`,
     `<link data-managed-seo="route" rel="canonical" href="${seo.canonical}" />`,
     ...seo.alternates.map(
@@ -112,67 +78,14 @@ function headFor(route: RouteConfig) {
     .join("\n    ");
 }
 
-function renderToString(element: React.ReactElement): Promise<string> {
-  return new Promise((resolve, reject) => {
-    let html = "";
-    let didError = false;
-    const stream = renderToPipeableStream(element, {
-      onAllReady() {
-        const writable = new Writable({
-          write(chunk, _encoding, callback) {
-            html += chunk.toString();
-            callback();
-          },
-        });
-        writable.on("finish", () => {
-          didError ? reject(new Error("React stream render failed")) : resolve(html);
-        });
-        writable.on("error", reject);
-        stream.pipe(writable);
-      },
-      onError(error) {
-        didError = true;
-        console.error(error);
-      },
-    });
-  });
-}
-
-function renderRoute(route: RouteConfig) {
-  const queryClient = new QueryClient();
-  const ssrPath = buildPublicPath(route.locale, route.routePath);
-  setCachedMessages(route.locale, getMessagesSync(route.locale));
-  return renderToString(
-    React.createElement(
-      QueryClientProvider,
-      { client: queryClient },
-      React.createElement(App, { ssrPath })
-    )
-  );
-}
-
 function injectHtml(template: string, route: RouteConfig, body: string) {
   const isRtl = RTL_LOCALES.includes(route.locale);
   return template
     .replace(/<html[^>]*>/, `<html lang="${route.locale}" dir="${isRtl ? "rtl" : "ltr"}">`)
     .replace(/<title>[\s\S]*?<\/title>/i, "")
     .replace(/<meta[^>]+name=["'](?:description|keywords)["'][^>]*>/gi, "")
-    .replace("</head>", `    ${headFor(route)}\n    ${i18nScript(route.locale)}\n  </head>`)
-    .replace(/<div id="root">[\s\S]*?<\/div>/, `<div id="root">${body}</div>`);
-}
-
-function isIndexableRoute(route: RouteConfig) {
-  if (route.type === "page") {
-    return isPageRouteReady(route.locale, route.routePath);
-  }
-  if (route.type === "product") {
-    return isProductRouteReady(route.locale);
-  }
-  const slug = route.routePath.split("/").filter(Boolean)[1];
-  return (
-    LOCALE_STATUS[route.locale].status === "ready" &&
-    getInsightBySlug(slug)?.localeStatus[route.locale] === "ready"
-  );
+    .replace("</head>", () => `    ${headFor(route)}\n    ${i18nScript(route.locale)}\n  </head>`)
+    .replace(/<div id="root">[\s\S]*?<\/div>/, () => `<div id="root">${body}</div>`);
 }
 
 function writeSitemap(routes: RouteConfig[]) {
@@ -206,28 +119,33 @@ async function main() {
   }
 
   const template = readFileSync(builtIndex, "utf-8");
-  const routes = routeConfigs();
+  const routes = allRoutes();
+  const pageRoutes = await loadStaticRoutes();
 
   for (const route of routes) {
     const outputPath = relativeOutputPath(route.locale, route.routePath);
     mkdirSync(dirname(outputPath), { recursive: true });
-    writeFileSync(outputPath, injectHtml(template, route, await renderRoute(route)), "utf-8");
+    setCachedMessages(route.locale, getMessagesSync(route.locale));
+    const body = renderToString(React.createElement(App, {
+      ssrPath: buildPublicPath(route.locale, route.routePath),
+      routes: pageRoutes,
+    }));
+    writeFileSync(outputPath, injectHtml(template, route, body), "utf-8");
     console.log(`  rendered ${buildRoutePath(route.locale, route.routePath)}`);
   }
 
   const rootTarget = buildPublicPath(DEFAULT_LOCALE, "/");
-  const rootRedirect = `<!doctype html><html lang="en"><head><meta charset="UTF-8" /><meta http-equiv="refresh" content="0;url=${rootTarget}" /><link rel="canonical" href="${buildCanonicalUrl(DEFAULT_LOCALE, "/")}" /></head><body><a href="${rootTarget}">Continue to English homepage</a></body></html>`;
+  const rootRedirect = `<!doctype html><html lang="en"><head><meta charset="UTF-8" /><link rel="canonical" href="${buildCanonicalUrl(DEFAULT_LOCALE, "/")}" /><noscript><meta http-equiv="refresh" content="0;url=${rootTarget}" /></noscript></head><body><a id="default-language" href="${rootTarget}">Continue to English homepage</a><script>location.replace(document.getElementById("default-language").getAttribute("href") + location.search + location.hash)</script></body></html>`;
   writeFileSync(join(DIST, "index.html"), rootRedirect, "utf-8");
 
-  writeFileSync(
-    join(DIST, "404.html"),
-    injectHtml(
-      template,
-      { locale: DEFAULT_LOCALE, routePath: "/", type: "page" },
-      await renderRoute({ locale: DEFAULT_LOCALE, routePath: "/404", type: "page" })
-    ),
-    "utf-8"
-  );
+  // The host serves this file at arbitrary missing URLs. It must work without
+  // hydrating against a different pathname, including under a project base.
+  const errorBody = renderToStaticMarkup(React.createElement(NotFoundContent, { locale: DEFAULT_LOCALE }));
+  const styles = (template.match(/<link\b[^>]*>/g) || []).filter(tag => /rel="(?:stylesheet|icon)"/.test(tag)).join("\n");
+  const errorPage = `<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | Lecprima</title><meta name="robots" content="noindex,follow">${styles}</head><body><main>${errorBody}</main></body></html>`;
+  writeFileSync(join(DIST, "404.html"), errorPage, "utf-8");
+  mkdirSync(join(DIST, "404"), { recursive: true });
+  writeFileSync(join(DIST, "404", "index.html"), errorPage, "utf-8");
 
   writeSitemap(routes);
   writeRobots();

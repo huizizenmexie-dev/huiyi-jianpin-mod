@@ -1,18 +1,17 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { parse, type DefaultTreeAdapterTypes as Html } from "parse5";
 import { srcsetReferences } from "./srcset-references";
 import {
   DEFAULT_LOCALE,
   LOCALES,
-  LOCALE_STATUS,
   PAGE_PATHS,
   INSIGHT_SLUGS,
   PRODUCT_SLUGS,
-  isPageRouteReady,
-  isProductRouteReady,
+  allRoutes,
+  isIndexableRoute,
   type Locale,
 } from "../client/src/content/routes";
-import { getInsightBySlug } from "../client/src/content/insights";
 import { BRAND_ASSETS, PRODUCT_IMAGES, SITE_IMAGES } from "../client/src/content/media";
 import {
   BASE_PATH,
@@ -34,35 +33,6 @@ function check(ok: boolean, message: string) {
   console.log(`${ok ? "PASS" : "FAIL"} ${message}`);
 }
 
-function allRoutes() {
-  return LOCALES.flatMap((locale) => [
-    ...PAGE_PATHS.map((routePath) => ({ locale, routePath, type: "page" as const })),
-    ...PRODUCT_SLUGS.map((slug) => ({
-      locale,
-      routePath: `/products/${slug}`,
-      type: "product" as const,
-    })),
-    ...INSIGHT_SLUGS.map((slug) => ({
-      locale,
-      routePath: `/insights/${slug}`,
-      type: "insight" as const,
-    })),
-  ]);
-}
-
-function isIndexableRoute(route: ReturnType<typeof allRoutes>[number]) {
-  if (route.type === "page") return isPageRouteReady(route.locale, route.routePath);
-  if (route.type === "product") return isProductRouteReady(route.locale);
-  if (route.type === "insight") {
-    const slug = route.routePath.split("/").filter(Boolean)[1];
-    return (
-      LOCALE_STATUS[route.locale].status === "ready" &&
-      getInsightBySlug(slug)?.localeStatus[route.locale] === "ready"
-    );
-  }
-  return false;
-}
-
 function htmlPath(locale: Locale, routePath: string) {
   const clean = buildRoutePath(locale, routePath).replace(/^\/|\/$/g, "");
   return join(DIST, clean, "index.html");
@@ -72,8 +42,29 @@ function attr(content: string, pattern: RegExp) {
   return content.match(pattern)?.[1] || "";
 }
 
-function rootContent(content: string) {
-  return attr(content, /<div id="root">([\s\S]*?)<\/div>\s*<script/);
+function elements(node: Html.ParentNode): Html.Element[] {
+  const result: Html.Element[] = [];
+  for (const child of node.childNodes) {
+    if ("tagName" in child) {
+      result.push(child, ...elements(child));
+    }
+  }
+  return result;
+}
+
+function attribute(el: Html.Element, name: string) {
+  return el.attrs.find(attr => attr.name === name)?.value;
+}
+
+function visibleWithin(el: Html.Element, ancestor: Html.Element) {
+  let node: Html.ParentNode | null = el;
+  while (node && "tagName" in node) {
+    if (attribute(node, "hidden") !== undefined || attribute(node, "aria-hidden") === "true" ||
+      /display:\s*none|visibility:\s*hidden|opacity:\s*0(?:;|$)/.test(attribute(node, "style") ?? "")) return false;
+    if (node === ancestor) return true;
+    node = node.parentNode;
+  }
+  return false;
 }
 
 function sitemapUrls() {
@@ -134,20 +125,18 @@ function validateAssetReferences(content: string, routeLabel: string) {
   }
 }
 
-function validateInternalLinks(content: string, routeLabel: string) {
-  const links = [...content.matchAll(/<a[^>]+href="([^"]+)"/g)].map((match) => match[1]);
+function validateInternalLinks(links: string[], routeLabel: string, idsByPath: Map<string, Set<string>>) {
+  const current = new URL(routeLabel, SITE_ORIGIN);
   for (const href of links) {
-    if (/^(https?:|mailto:|tel:|#)/.test(href)) continue;
-    if (BASE_PATH !== "/") {
-      check(!href.includes(`${BASE_PATH}${BASE_PATH.replace(/^\//, "")}`), `${routeLabel} link ${href} does not duplicate base path`);
-    }
-    if (href.startsWith("/")) {
-      if (BASE_PATH !== "/") {
-        check(href.startsWith(BASE_PATH), `${routeLabel} link ${href} preserves base path`);
-      }
-      const withoutBase = stripBasePath(href);
-      const first = withoutBase.split("/").filter(Boolean)[0];
-      check(LOCALES.includes(first as Locale), `${routeLabel} link ${href} preserves locale`);
+    const target = new URL(href, current);
+    if (target.origin !== current.origin || !/^https?:$/.test(target.protocol)) continue;
+    check(target.pathname.startsWith(BASE_PATH), `${routeLabel} link ${href} preserves base path`);
+    const currentLocale = stripBasePath(current.pathname).split("/")[1];
+    check(stripBasePath(target.pathname).split("/")[1] === currentLocale, `${routeLabel} link ${href} stays in its language`);
+    const targetIds = idsByPath.get(target.pathname);
+    check(Boolean(targetIds), `${routeLabel} link ${href} resolves to a built route`);
+    if (target.hash) {
+      check(Boolean(targetIds?.has(decodeURIComponent(target.hash.slice(1)))), `${routeLabel} link ${href} resolves to its anchor`);
     }
   }
 }
@@ -159,6 +148,19 @@ async function validateHttpPreview(publicPaths: string[]) {
   for (const publicPath of publicPaths) {
     const response = await fetch(new URL(publicPath, baseUrl));
     check(response.status === 200, `${publicPath} returns HTTP 200 from preview`);
+    await response.body?.cancel();
+  }
+  for (const suffix of ["404.html", "404", "404/", "missing-page-test/"]) {
+    const response = await fetch(new URL(BASE_PATH + suffix, baseUrl), { redirect: "manual" });
+    const content = await response.text();
+    check(response.status === 404 && /name="robots" content="noindex,follow"/.test(content), `${suffix} serves the error document with HTTP 404`);
+    if (suffix === "missing-page-test/") {
+      for (const link of elements(parse(content)).filter(el => attribute(el, "rel") === "stylesheet")) {
+        const href = attribute(link, "href")!;
+        const stylesheet = await fetch(new URL(href, baseUrl), { method: "HEAD" });
+        check(stylesheet.status === 200, `404 stylesheet ${href} loads from preview`);
+      }
+    }
   }
 }
 
@@ -188,6 +190,8 @@ async function validate() {
   check(robotsSitemapUrl() === buildSitemapUrl(), "robots.txt contains one generated absolute sitemap URL");
   check(!readFileSync(join(DIST, "robots.txt"), "utf-8").includes("/https://"), "robots.txt has no malformed /https:// URL");
 
+  const idsByPath = new Map<string, Set<string>>();
+  const linksByPath = new Map<string, string[]>();
   for (const route of routes) {
     const file = htmlPath(route.locale, route.routePath);
     const routeLabel = buildRoutePath(route.locale, route.routePath);
@@ -195,13 +199,30 @@ async function validate() {
     if (!existsSync(file)) continue;
 
     const content = readFileSync(file, "utf-8");
-    const root = rootContent(content);
-    check(root.length > 1000, `${routeLabel} has non-empty static root`);
-    check(/<h1[\s>]/.test(content), `${routeLabel} has H1`);
+    const nodes = elements(parse(content, { scriptingEnabled: false }));
+    const main = nodes.filter(el => el.tagName === "main");
+    const headings = nodes.filter(el => el.tagName === "h1");
+    const publicPath = buildPublicPath(route.locale, route.routePath);
+    idsByPath.set(publicPath, new Set(nodes.flatMap(el => attribute(el, "id") ?? [])));
+    linksByPath.set(publicPath, nodes.filter(el => el.tagName === "a").flatMap(el => attribute(el, "href") ?? []));
+    check(main.length === 1, `${routeLabel} has one main landmark`);
+    check(headings.length === 1 && main.length === 1 && visibleWithin(headings[0], main[0]), `${routeLabel} has a visible static H1 inside main`);
+    check(!nodes.some(el => attribute(el, "id")?.startsWith("S:") && attribute(el, "hidden") !== undefined), `${routeLabel} ships resolved content`);
+    check(nodes.filter(el => el.tagName === "img").every(el => attribute(el, "alt") !== undefined), `${routeLabel} supplies alt for every image`);
+    if (route.routePath === "/contact") {
+      const forms = nodes.filter(el => el.tagName === "form" && main[0] && visibleWithin(el, main[0]));
+      check(["quoteForm", "inquiryForm"].every(id => forms.some(el => attribute(el, "id") === id)), `${routeLabel} has both visible static forms`);
+    }
     check(!content.includes("/https://"), `${routeLabel} has no malformed /https:// URL`);
     validateAssetReferences(content, routeLabel);
-    validateInternalLinks(content, routeLabel);
   }
+  for (const [route, links] of linksByPath) validateInternalLinks(links, route, idsByPath);
+
+  const errorPage = readFileSync(join(DIST, "404.html"), "utf8");
+  validateAssetReferences(errorPage, "404.html");
+  check(/name="robots" content="noindex,follow"/.test(errorPage), "404 is excluded from indexing");
+  check(!/<link[^>]*rel="canonical"|http-equiv="refresh"/i.test(errorPage), "404 has its own document with no redirect or home canonical");
+  check(readFileSync(join(DIST, "404", "index.html"), "utf8") === errorPage, "404 directory and 404.html serve the same document");
 
   for (const url of urls) {
     check(expectedSitemapUrls.includes(url), `${url} is an expected sitemap URL`);
@@ -214,12 +235,7 @@ async function validate() {
   const htmlFiles = collectFiles(DIST, ".html");
   check(htmlFiles.length >= routes.length, "static HTML files include all route pages");
 
-  await validateHttpPreview([
-    buildPublicPath("en", "/"),
-    buildPublicPath("en", "/products/soy-lecithin-granules"),
-    buildPublicPath("ar", "/"),
-    buildPublicPath("en", "/contact"),
-  ]);
+  await validateHttpPreview([...linksByPath.keys()]);
 }
 
 await validate();

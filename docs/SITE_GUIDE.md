@@ -116,7 +116,8 @@ The site must not imply that:
 - `BASE_PATH` / `VITE_BASE_PATH`: deployment base path. Use `/` for a custom domain root.
 - `WEB3FORMS_ACCESS_KEY` / `VITE_WEB3FORMS_ACCESS_KEY`: contact form access key.
 - `INDEXNOW_KEY`: optional IndexNow key. The key file in `client/public` must match the submitted key.
-- `INDEXNOW_STRICT`: set to `1` to make IndexNow submission failures fail CI. The deploy workflow keeps it at `0` because IndexNow is a post-deploy discovery notification; build, SEO, and static validation still remain blocking checks.
+- The separate IndexNow job runs after deployment and records its receipt in the workflow summary. HTTP 200 acknowledges the submission. HTTP 202 means key verification is pending. A rejected submission fails that job.
+- Set `INDEXNOW_VERIFY_ONLY=1` to check the published key and sitemap URLs without submitting them. Set `INDEXNOW_DRY_RUN=1` to inspect the built sitemap without contacting the endpoint.
 - `INDEXNOW_KEY_LOCATION`: optional public URL for the IndexNow key file. The submission script verifies this file before sending URLs.
 
 Common commands:

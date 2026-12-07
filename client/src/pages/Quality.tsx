@@ -1,11 +1,12 @@
+import FadeIn from "@/components/FadeIn";
 import { SITE_IMAGES } from "@/content/media";
 import ResponsiveImage from "@/components/ResponsiveImage";
 /*
  * DESIGN: Agricultural Documentary — Cinematic Storytelling
  * Quality & Compliance: Certifications, QC system, traceability flow, documentation
  */
-import { useState, useEffect, useRef } from "react";
 import { Link } from "wouter";
+import { qualityDocuments, getQualityDocumentName } from "@/content/qualityDocuments";
 import {
   ChevronRight,
   Shield,
@@ -13,24 +14,23 @@ import {
   CheckCircle,
   ArrowRight,
   FileText,
-  Download,
   ExternalLink,
 } from "lucide-react";
-import { usePageSEO, buildBreadcrumbSchema } from "@/lib/usePageSEO";
-import { useI18nContext, buildLocalizedPath } from "@/i18n";
+import { usePageSEO } from "@/lib/usePageSEO";
+import { useI18nContext, buildLocalizedPath, buildLocalizedPublicPath } from "@/i18n";
 
 const QUALITY_IMG = SITE_IMAGES.laboratory;
 
 const certifications = [
-  { name: "ISO 22000:2018", desc: "Food Safety Management System — Full production lines", icon: Shield },
-  { name: "FSSC 22000", desc: "GFSI Recognized — Full production lines", icon: Award },
-  { name: "HACCP", desc: "Hazard Analysis Critical Control Points — Full production lines", icon: CheckCircle },
-  { name: "Halal Certification", desc: "Selected product lines", icon: Shield },
-  { name: "Non-GMO IP", desc: "Identity Preserved — Designated grades", icon: CheckCircle },
+  { name: "ISO 22000:2018", desc: "Ask which site and product grades are covered.", icon: Shield },
+  { name: "FSSC 22000", desc: "Check the certified activity and expiry date.", icon: Award },
+  { name: "HACCP", desc: "Request the plan applicable to the selected process.", icon: CheckCircle },
+  { name: "Halal Certification", desc: "Confirm the grade, certifier and destination market.", icon: Shield },
+  { name: "Non-GMO IP", desc: "Request the identity preservation record for your grade.", icon: CheckCircle },
 ];
 
 const traceabilitySteps = [
-  { step: "01", title: "Heilongjiang Non-GMO Farm", desc: "Identity Preserved sourcing from certified farms" },
+  { step: "01", title: "Raw material origin", desc: "Request the source declaration for the lot." },
   { step: "02", title: "IP Segregated Handling", desc: "Dedicated storage and transport channels" },
   { step: "03", title: "GMP Production", desc: "Computer-controlled automated production lines" },
   { step: "04", title: "Batch Testing", desc: "Full parameter testing per AOCS/GB standards" },
@@ -45,94 +45,15 @@ const qcParams = [
   { param: "Heavy Metals", method: "ICP-MS" },
 ];
 
-const documents = [
-  {
-    name: "FSSC 22000 Certificate",
-    desc: "Food safety system certification copy",
-    href: "https://d2xsxph8kpxj0f.cloudfront.net/310519663533550952/36JVCC6brZWby675y2RiTA/FSSC22000_2c7eff42.pdf",
-  },
-  {
-    name: "ISO 22000 Certificate",
-    desc: "Food safety management system certificate",
-    href: "https://d2xsxph8kpxj0f.cloudfront.net/310519663533550952/36JVCC6brZWby675y2RiTA/ISO22000_98d8885b.pdf",
-  },
-  {
-    name: "HACCP Certificate",
-    desc: "Hazard analysis and critical control points certification",
-    href: "https://d2xsxph8kpxj0f.cloudfront.net/310519663533550952/36JVCC6brZWby675y2RiTA/HACCP_2b462d8e.pdf",
-  },
-  {
-    name: "Container Inspection Report",
-    desc: "Loading and container inspection documentation",
-    href: "https://d2xsxph8kpxj0f.cloudfront.net/310519663533550952/36JVCC6brZWby675y2RiTA/ContainerinspectionReport_88c2c3fb.pdf",
-  },
-  {
-    name: "GB 1886.358-2022 Standard",
-    desc: "Applicable China national standard reference",
-    href: "https://d2xsxph8kpxj0f.cloudfront.net/310519663533550952/36JVCC6brZWby675y2RiTA/GB1886.358-2022_cd773ea9.pdf",
-  },
-  {
-    name: "Non-GMO Testing Report 1SP",
-    desc: "Reference report for HXY-1SP grade",
-    href: "https://d2xsxph8kpxj0f.cloudfront.net/310519663533550952/36JVCC6brZWby675y2RiTA/Non-gmotestingreport1SP_758a277c.pdf",
-  },
-];
-
-function FadeIn({ children, className = "", delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.1 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div
-      ref={ref}
-      className={`transition-all duration-700 ease-out ${
-        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-      } ${className}`}
-      style={{ transitionDelay: `${delay}ms` }}
-    >
-      {children}
-    </div>
-  );
-}
-
 export default function Quality() {
   const { t, locale } = useI18nContext();
 
-  // Apply unified SEO
-  usePageSEO({
-    title: t("quality_page.seo_title", "Quality Documents & Batch Verification | Lecprima"),
-    description: t("quality_page.seo_description", "Review Lecprima quality systems, certificates, COA documentation, TDS support and traceability inputs for supplier qualification."),
-    keywords: t("quality_page.seo_keywords", "soy lecithin COA, lecithin TDS, phospholipid quality documents, supplier qualification lecithin, batch verification lecithin"),
-    path: "/quality",
-    image: QUALITY_IMG,
-    jsonLd: [
-      buildBreadcrumbSchema([
-        { name: t("common.home", "Home"), path: "/" },
-        { name: t("common.quality", "Quality"), path: "/quality" },
-      ], locale),
-    ],
-  });
+  usePageSEO({ path: "/quality" });
 
   return (
     <div>
       {/* Header */}
-      <section className="relative h-[45vh] min-h-[390px] flex items-end overflow-hidden pt-24">
+      <section className="relative min-h-[max(390px,45vh)] flex items-end overflow-hidden pt-32">
         <ResponsiveImage
           src={QUALITY_IMG}
           preset="editorial"
@@ -143,9 +64,9 @@ export default function Quality() {
           loading="eager"
           fetchPriority="high"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/65 to-black/60" />
         <div className="relative container pb-12">
-          <nav className="flex items-center gap-2 text-sm text-white/60 mb-4">
+          <nav className="flex items-center gap-2 text-sm text-white/90 mb-4">
             <Link href={buildLocalizedPath(locale, "/")} className="hover:text-white transition-colors">{t("common.home", "Home")}</Link>
             <ChevronRight className="w-3.5 h-3.5" />
             <span className="text-white">{t("quality_page.breadcrumb", "Quality & Compliance")}</span>
@@ -153,7 +74,7 @@ export default function Quality() {
           <h1 className="font-heading font-bold text-4xl md:text-5xl text-white">
             {t("quality_page.hero_title", "Quality Documents for Formulation Confidence")}
           </h1>
-          <p className="text-harvest-gold font-heading font-medium text-lg mt-2">
+          <p className="text-amber-100 font-heading font-medium text-lg mt-2">
             {t("quality_page.hero_description", "COA, TDS, certificate and batch inputs for supplier qualification.")}
           </p>
         </div>
@@ -165,10 +86,10 @@ export default function Quality() {
           <FadeIn>
             <div className="text-center mb-14">
               <p className="text-harvest-gold font-heading font-semibold text-sm uppercase tracking-widest mb-3">
-                {t("quality_page.certifications_eyebrow", "Globally Recognized")}
+                {t("quality_page.certifications_eyebrow", "Supplier qualification")}
               </p>
               <h2 className="font-heading font-bold text-3xl md:text-4xl text-deep-brown">
-                {t("quality_page.certifications_title", "Certifications")}
+                {t("quality_page.certifications_title", "Certificate scope")}
               </h2>
               <p className="text-medium-gray mt-3 max-w-2xl mx-auto">
                 {t("quality_page.certifications_description", "Certificates, COA, TDS and related records help QA and procurement teams verify supplier fit before formulation trials and production discussions.")}
@@ -301,7 +222,7 @@ export default function Quality() {
       </section>
 
       {/* Documentation */}
-      <section className="py-16 lg:py-24 bg-soft-green">
+      <section id="documents" className="py-16 lg:py-24 bg-soft-green scroll-mt-24">
         <div className="container">
           <FadeIn>
             <div className="text-center mb-12">
@@ -309,52 +230,55 @@ export default function Quality() {
                 {t("quality_page.documents_eyebrow", "Technical Resources")}
               </p>
               <h2 className="font-heading font-bold text-3xl md:text-4xl text-deep-brown">
-                {t("quality_page.documents_title", "Documentation Download Center")}
+                {t("quality_page.documents_title", "Technical documents")}
               </h2>
               <p className="text-medium-gray mt-3 max-w-2xl mx-auto">
-                {t("quality_page.documents_description", "COA, certificate files, inspection reports and standards help buyers verify documented phospholipid inputs before purchase or sample evaluation.")}
+                {t("quality_page.documents_description", "Request a current certificate or a report for the lot you are evaluating. Use the official registers to check the production site and scope. The food additive standard links to the national standards catalogue.")}
               </p>
             </div>
           </FadeIn>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl mx-auto items-stretch">
-            {documents.map((doc, i) => (
-              <FadeIn key={doc.name} delay={i * 60} className="h-full">
-                <a
-                  href={doc.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  download
-                  className="block h-full w-full min-h-[126px] bg-white rounded-lg p-5 border border-border hover:border-earth-green shadow-sm hover:shadow-md transition-all text-left group"
-                >
-                  <div className="flex h-full items-start gap-3">
-                    <FileText className="w-5 h-5 text-earth-green shrink-0 mt-0.5" />
-                    <div className="flex-1 flex flex-col justify-center">
-                      <h4 className="font-heading font-semibold text-deep-brown text-sm group-hover:text-earth-green transition-colors">
-                        {t(`quality_page.documents.${i}.name`, doc.name)}
-                      </h4>
-                      <p className="text-medium-gray text-xs mt-1">{t(`quality_page.documents.${i}.desc`, doc.desc)}</p>
-                    </div>
-                    <ExternalLink className="w-4 h-4 text-medium-gray group-hover:text-earth-green transition-colors shrink-0 mt-0.5" />
+            {qualityDocuments.map(doc => {
+              const requestLabel = "byLot" in doc
+                ? t("quality_page.request_lot_report", "Ask about a specific lot")
+                : t("quality_page.request_document", "Request this document");
+              return (
+                <FadeIn key={doc.id} className="h-full">
+                  <div data-quality-document={doc.id} className="flex h-full min-h-[126px] flex-col rounded-lg bg-white border border-border shadow-sm hover:border-earth-green hover:shadow-md">
+                    <a
+                      href={"url" in doc ? doc.url : buildLocalizedPublicPath(locale, "/contact?document=" + doc.id + "#inquiryForm")}
+                      {...("url" in doc ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      className="group flex flex-1 items-start gap-3 rounded-lg p-5 text-start"
+                    >
+                      <FileText className="w-5 h-5 text-earth-green shrink-0 mt-0.5" />
+                      <div className="flex-1">
+                        <h4 className="font-heading font-semibold text-deep-brown text-sm group-hover:text-earth-green">
+                          {getQualityDocumentName(doc.id, t)}
+                        </h4>
+                        <p className="text-medium-gray text-xs mt-1">
+                          {"url" in doc ? t("quality_page.view_standard", "View the standard record") : requestLabel}
+                        </p>
+                      </div>
+                      {"url" in doc && <ExternalLink className="w-4 h-4 text-medium-gray shrink-0 mt-0.5" />}
+                    </a>
+                    {"reference" in doc && (
+                      <a
+                        href={doc.reference.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mx-5 mb-4 w-fit rounded-sm text-sm text-earth-green underline underline-offset-2 hover:text-deep-brown"
+                      >
+                        {t(doc.reference.key, doc.reference.label)}
+                      </a>
+                    )}
                   </div>
-                </a>
-              </FadeIn>
-            ))}
+                </FadeIn>
+              );
+            })}
           </div>
 
-          <FadeIn delay={400}>
-            <div className="text-center mt-10">
-              <a
-                href="https://d2xsxph8kpxj0f.cloudfront.net/310519663533550952/36JVCC6brZWby675y2RiTA/FSSC22000_2c7eff42.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-earth-green text-white font-medium rounded-md hover:bg-earth-green-dark transition-colors"
-              >
-                <Download className="w-4 h-4" />
-                {t("quality_page.open_fssc", "Open FSSC 22000 Certificate")}
-              </a>
-            </div>
-          </FadeIn>
+
         </div>
       </section>
     </div>

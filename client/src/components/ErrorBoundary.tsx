@@ -3,7 +3,7 @@ import { buildPublicPath } from "@/content/url";
 import { getLocaleFromPath } from "@/i18n/locale";
 import { DEFAULT_LOCALE, type Locale } from "@/i18n/config";
 import { getTranslationValue } from "@/i18n/loadTranslations";
-import { getMessagesSync } from "@/i18n/messages.sync";
+import { getCachedMessages } from "@/i18n/messages";
 import { AlertTriangle, RotateCcw, Home } from "lucide-react";
 import { Component, ReactNode } from "react";
 
@@ -22,7 +22,7 @@ function currentLocale(): Locale {
 }
 
 function errorCopy(key: string, fallback: string): string {
-  return getTranslationValue(getMessagesSync(currentLocale()), `error_boundary.${key}`, fallback);
+  return getTranslationValue(getCachedMessages(currentLocale()) ?? {}, `error_boundary.${key}`, fallback);
 }
 
 class ErrorBoundary extends Component<Props, State> {

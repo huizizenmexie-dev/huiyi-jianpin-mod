@@ -98,6 +98,10 @@
 }
 
 @layer base {
+  main :where(h1, h2, h3, h4, p, li, td, th, label) {
+    overflow-wrap: anywhere;
+  }
+
   * {
     @apply border-border outline-ring/50;
   }
@@ -451,6 +455,7 @@ html {
 }
 .language-trigger {
   min-height: 42px;
+  transition-property: color, background-color, box-shadow;
   gap: 0.45rem;
   padding-inline: 0.6rem;
   color: #143e32;
@@ -1653,6 +1658,9 @@ a.hero-badge:hover {
   .brand-wordmark {
     font-size: 1.6rem;
   }
+  .site-header .brand-wordmark {
+    font-size: clamp(1.35rem, 6.8vw, 1.6rem);
+  }
   .brand-mark-frame {
     width: 34px;
     height: 37px;
@@ -1938,11 +1946,15 @@ a.hero-badge:hover {
   .detail-sticky-actions {
     width: 100%;
     gap: 0.5rem;
+    align-items: stretch;
   }
   .detail-sticky-actions > a {
     flex: 1;
     padding-inline: 0.6rem;
     font-size: 0.7rem;
+  }
+  .detail-sticky-actions > .button-primary {
+    flex-grow: 1.5;
   }
   .site-footer {
     padding-top: 3rem;

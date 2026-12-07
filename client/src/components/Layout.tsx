@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { getProductListingNames } from "@/lib/productData";
+import { getProductListingNames } from "@/lib/productDirectory";
 import {
   ChevronDown,
   ArrowUpRight,
@@ -25,7 +25,8 @@ import {
   buildLocalizedPublicPath,
   getPathWithoutLocale,
 } from "@/i18n";
-import { CONTACT } from "@/content/site";
+import { CONTACT, SITE_BRAND_STATEMENT } from "@/content/site";
+import { useQuoteRequestLink } from "@/lib/quoteRequestLink";
 
 function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -36,7 +37,7 @@ function Navbar() {
   const { isRTL, t, locale } = useI18nContext();
   const productListingNames = getProductListingNames(locale);
   const route = getPathWithoutLocale(location);
-  const quoteLink = buildLocalizedPublicPath(locale, "/contact#quoteForm");
+  const quoteLink = useQuoteRequestLink();
   const navLinks = [
     { label: t("common.home", "Home"), path: "/" },
     {
@@ -254,6 +255,7 @@ function Navbar() {
 
 function Footer() {
   const { t, locale } = useI18nContext();
+  const quoteLink = useQuoteRequestLink();
   const links = [
     { label: t("common.products", "Products"), path: "/products" },
     {
@@ -277,10 +279,7 @@ function Footer() {
               <Brand light />
             </Link>
             <p className="footer-brand-statement">
-              {t(
-                "footer.brand_statement",
-                "Lecprima is a global B2B brand operated by Harbin Huiyi Jianpin Import & Export Trade Co., Ltd."
-              )}
+              {t("homepage.brand_statement", SITE_BRAND_STATEMENT)}
             </p>
           </div>
           <div>
@@ -333,7 +332,7 @@ function Footer() {
               <ArrowUpRight size={18} className="directional-arrow" />
             </Link>
             <a
-              href={buildLocalizedPublicPath(locale, "/contact#quoteForm")}
+              href={quoteLink}
               className="footer-document-link"
             >
               {t("common.get_a_quote", "Get a Quote")}
@@ -450,6 +449,58 @@ function FloatingContact() {
 }
 
 export default function Layout({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    let frame = 0;
+    let observer: MutationObserver | undefined;
+
+    function cancelScroll() {
+      window.cancelAnimationFrame(frame);
+      observer?.disconnect();
+    }
+
+    function scrollOnPush() {
+      cancelScroll();
+      frame = window.requestAnimationFrame(() => {
+        const hash = window.location.hash.slice(1);
+        if (!hash) {
+          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+          return;
+        }
+        let id = hash;
+        try { id = decodeURIComponent(hash); } catch { /* A literal percent may be part of the ID. */ }
+        const scrollToAnchor = () => {
+          const target = document.getElementById(id);
+          if (!target) return false;
+          target.scrollIntoView({ behavior: "instant" });
+          return true;
+        };
+        if (!scrollToAnchor()) {
+          // A route loaded on demand may mount its fragment target after this frame.
+          const main = document.getElementById("main-content");
+          if (!main) return;
+          observer = new MutationObserver(() => {
+            if (scrollToAnchor()) observer?.disconnect();
+          });
+          observer.observe(main, { childList: true, subtree: true });
+        }
+      });
+    }
+
+    // Wouter emits pushState for in-app forwards. The browser restores its own
+    // scroll position when traversing history or following a native fragment.
+    window.addEventListener("pushState", scrollOnPush);
+    window.addEventListener("popstate", cancelScroll);
+    window.addEventListener("hashchange", cancelScroll);
+    const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    if (window.location.hash && (!navigation || navigation.type === "navigate")) scrollOnPush();
+    return () => {
+      cancelScroll();
+      window.removeEventListener("pushState", scrollOnPush);
+      window.removeEventListener("popstate", cancelScroll);
+      window.removeEventListener("hashchange", cancelScroll);
+    };
+  }, []);
+
   return (
     <div className="site-layout">
       <Navbar />

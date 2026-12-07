@@ -24,9 +24,10 @@ export default function LanguageSwitcher() {
   const currentName = LOCALE_NAMES[currentLocale];
 
   const handleLanguageChange = (langCode: Locale) => {
+    if (langCode === currentLocale) return;
     const pathWithoutLocale = getPathWithoutLocale(location);
-    const newPath = buildLocalizedPath(langCode, pathWithoutLocale);
-    setLocation(newPath);
+    const path = buildLocalizedPath(langCode, pathWithoutLocale);
+    setLocation(path + window.location.search + window.location.hash);
   };
 
   return (
