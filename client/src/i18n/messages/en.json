@@ -1,4 +1,10 @@
 {
+  "image_alt": {
+    "workbench": "Illustrative arrangement of liquid, powder and granular ingredient samples",
+    "laboratory": "Illustrative laboratory scene with liquid and powder ingredient samples",
+    "soybeanField": "Rows of soybean plants in a sunlit field",
+    "foodApplications": "Sliced bread, pieces of chocolate and a bowl of biscuits"
+  },
   "common": {
     "open_menu": "Open menu",
     "close_menu": "Close menu",
@@ -445,7 +451,6 @@
     "hero_subtitle": "From Heilongjiang Black Soil",
     "hero_title": "Contact Lecprima",
     "hero_description": "For quotes or samples, describe your application, target specification, estimated monthly volume and destination. For a particular document or a technical question, use the message form below.",
-    "hero_image_alt": "Illustrative arrangement of liquid, powder and granular ingredient samples",
     "company_name": "Harbin Huiyi Jianpin Import & Export Trade Co., Ltd.",
     "headquarters": "Headquarters",
     "headquarters_address": "Harbin, Heilongjiang Province, China",
@@ -519,7 +524,6 @@
       "The Liaocheng manufacturing facility includes a 7,000 m² production workshop in Shandong Province, operating three independent computer-controlled automated production lines with an annual processing capacity of 10,000 tons for soy lecithin series products.",
       "For supplier qualification, request the current ISO 22000 or FSSC 22000 certificate and check the facility, product scope and expiry date. Ask for the lot COA to review acetone insolubles, acid value, peroxide value and heavy metals."
     ],
-    "story_image_alt": "Illustrative laboratory scene with liquid and powder ingredient samples",
     "stats": {
       "gmp_workshop": "GMP Workshop",
       "automated_lines": "Automated Production Lines",

@@ -13,6 +13,7 @@ import {
   type Locale,
 } from "../client/src/content/routes";
 import { BRAND_ASSETS, PRODUCT_IMAGES, SITE_IMAGES } from "../client/src/content/media";
+import { CONTACT } from "../client/src/content/site";
 import {
   BASE_PATH,
   SITE_ORIGIN,
@@ -54,6 +55,21 @@ function elements(node: Html.ParentNode): Html.Element[] {
 
 function attribute(el: Html.Element, name: string) {
   return el.attrs.find(attr => attr.name === name)?.value;
+}
+
+function hasHeadDescription(nodes: Html.Element[]) {
+  const descriptions = nodes.filter(el => el.tagName === "meta" &&
+    el.parentNode?.nodeName === "head" && attribute(el, "name") === "description");
+  return descriptions.length === 1 && Boolean(attribute(descriptions[0], "content")?.trim());
+}
+
+function hasEmailException(link: Html.Element) {
+  const siblings = link.parentNode?.childNodes ?? [];
+  const at = siblings.indexOf(link);
+  const before = siblings[at - 1];
+  const after = siblings[at + 1];
+  return before && "data" in before && before.data === "email_off" &&
+    after && "data" in after && after.data === "/email_off";
 }
 
 function visibleWithin(el: Html.Element, ancestor: Html.Element) {
@@ -192,6 +208,12 @@ async function validate() {
 
   const idsByPath = new Map<string, Set<string>>();
   const linksByPath = new Map<string, string[]>();
+  const bannerImages: Record<string, string> = {
+    "/about": SITE_IMAGES.company,
+    "/insights": SITE_IMAGES.harvest,
+    "/industry-solutions": SITE_IMAGES.applications,
+    "/quality": SITE_IMAGES.laboratory,
+  };
   for (const route of routes) {
     const file = htmlPath(route.locale, route.routePath);
     const routeLabel = buildRoutePath(route.locale, route.routePath);
@@ -206,9 +228,18 @@ async function validate() {
     idsByPath.set(publicPath, new Set(nodes.flatMap(el => attribute(el, "id") ?? [])));
     linksByPath.set(publicPath, nodes.filter(el => el.tagName === "a").flatMap(el => attribute(el, "href") ?? []));
     check(main.length === 1, `${routeLabel} has one main landmark`);
+    check(hasHeadDescription(nodes), `${routeLabel} has one non-empty static meta description`);
     check(headings.length === 1 && main.length === 1 && visibleWithin(headings[0], main[0]), `${routeLabel} has a visible static H1 inside main`);
     check(!nodes.some(el => attribute(el, "id")?.startsWith("S:") && attribute(el, "hidden") !== undefined), `${routeLabel} ships resolved content`);
     check(nodes.filter(el => el.tagName === "img").every(el => attribute(el, "alt") !== undefined), `${routeLabel} supplies alt for every image`);
+    const banner = bannerImages[route.routePath];
+    if (banner) {
+      const image = nodes.find(el => el.tagName === "img" && attribute(el, "src") === buildPublicAssetPath(banner));
+      check(Boolean(image && attribute(image, "alt")?.trim()), `${routeLabel} describes its banner image`);
+    }
+    const salesLinks = nodes.filter(el => el.tagName === "a" &&
+      attribute(el, "href")?.split("?")[0] === `mailto:${CONTACT.email}`);
+    check(salesLinks.length > 0 && salesLinks.every(hasEmailException), `${routeLabel} keeps public inquiry links usable without the CDN email decoder`);
     if (route.routePath === "/contact") {
       const forms = nodes.filter(el => el.tagName === "form" && main[0] && visibleWithin(el, main[0]));
       check(["quoteForm", "inquiryForm"].every(id => forms.some(el => attribute(el, "id") === id)), `${routeLabel} has both visible static forms`);
@@ -229,8 +260,19 @@ async function validate() {
     check(existsSync(join(localFileForPublicPath(url), "index.html")), `${url} maps to a static index.html`);
   }
 
-  const rootRedirect = readFileSync(join(DIST, "index.html"), "utf-8");
-  check(rootRedirect.includes(`url=${buildPublicPath(DEFAULT_LOCALE, "/")}`), "root redirect uses configured base path");
+  const entry = readFileSync(join(DIST, "index.html"), "utf-8");
+  const entryNodes = elements(parse(entry, { scriptingEnabled: false }));
+  const entryHeadings = entryNodes.filter(el => el.tagName === "h1");
+  const entryMain = entryNodes.find(el => el.tagName === "main");
+  const defaultHome = buildPublicPath(DEFAULT_LOCALE, "/");
+  check(hasHeadDescription(entryNodes), "root entry has one non-empty static meta description");
+  check(entryNodes.some(el => el.tagName === "title" && el.childNodes.some(n => "value" in n && n.value.trim())), "root entry has a title");
+  check(entryHeadings.length === 1 && Boolean(entryMain && visibleWithin(entryHeadings[0], entryMain)), "root entry has one visible static H1");
+  check(!entryNodes.some(el => attribute(el, "http-equiv")?.toLowerCase() === "refresh"), "root entry has no meta refresh, including inside noscript");
+  check(entryNodes.some(el => attribute(el, "rel") === "canonical" && attribute(el, "href") === buildCanonicalUrl(DEFAULT_LOCALE, "/")), "root entry points to the canonical default homepage");
+  check(entryNodes.some(el => el.tagName === "a" && attribute(el, "href") === defaultHome), "root entry links to the default homepage without JavaScript");
+  check(entry.includes(`location.replace(${JSON.stringify(defaultHome)} + location.search + location.hash)`), "root redirect uses configured base path and retains query and fragment");
+  validateAssetReferences(entry, "root entry");
 
   const htmlFiles = collectFiles(DIST, ".html");
   check(htmlFiles.length >= routes.length, "static HTML files include all route pages");

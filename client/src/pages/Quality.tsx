@@ -58,7 +58,7 @@ export default function Quality() {
           src={QUALITY_IMG}
           preset="editorial"
           sizes="100vw"
-          alt=""
+          alt={t("image_alt.laboratory", "Illustrative laboratory scene with liquid and powder ingredient samples")}
           pictureClassName="absolute inset-0"
           className="h-full w-full object-cover"
           loading="eager"

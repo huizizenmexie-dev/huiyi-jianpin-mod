@@ -1,4 +1,10 @@
 {
+  "image_alt": {
+    "workbench": "Composição ilustrativa de amostras de ingredientes líquidos, em pó e granulados",
+    "laboratory": "Cena ilustrativa de laboratório com amostras de ingredientes líquidos e em pó",
+    "soybeanField": "Fileiras de soja em um campo ensolarado",
+    "foodApplications": "Pão fatiado, pedaços de chocolate e uma tigela de biscoitos"
+  },
   "common": {
     "open_menu": "Abrir menu",
     "close_menu": "Fechar menu",
@@ -165,7 +171,6 @@
     "hero_subtitle": "Do Solo Negro de Heilongjiang",
     "hero_title": "Entre em Contato",
     "hero_description": "Para pedir um orçamento ou uma amostra, informe a aplicação, a especificação desejada, o volume mensal estimado e o destino. Para solicitar um documento específico ou esclarecer uma dúvida técnica, use o formulário de mensagem abaixo.",
-    "hero_image_alt": "Composição ilustrativa de amostras de ingredientes líquidos, em pó e granulados",
     "company_name": "Harbin Huiyi Jianpin Import & Export Trade Co., Ltd.",
     "headquarters": "Sede",
     "headquarters_address": "Harbin, Província de Heilongjiang, China",
@@ -274,7 +279,6 @@
       "A unidade de Liaocheng inclui uma oficina GMP de 7.000㎡ em Shandong, com três linhas automatizadas independentes controladas por computador e capacidade anual de 10.000 toneladas para produtos da série lecitina de soja.",
       "Para qualificar o fornecedor, solicite o certificado ISO 22000 ou FSSC 22000 vigente e confira a unidade, os produtos abrangidos e a validade. No certificado de análise do lote, consulte os insolúveis em acetona, o índice de acidez, o índice de peróxidos e os metais pesados."
     ],
-    "story_image_alt": "Cena ilustrativa de laboratório com amostras de ingredientes líquidos e em pó",
     "stats": {
       "gmp_workshop": "Oficina GMP",
       "automated_lines": "Linhas Automatizadas",
