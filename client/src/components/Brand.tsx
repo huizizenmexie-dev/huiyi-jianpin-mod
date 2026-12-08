@@ -7,16 +7,11 @@ export default function Brand({ light = false }: { light?: boolean }) {
       className={`brand-lockup${light ? " brand-lockup-light" : ""}`}
       dir="ltr"
     >
-      <span className="brand-mark-frame">
-        <img
-          src={buildPublicAssetPath(BRAND_ASSETS.icon)}
-          alt=""
-          width={48}
-          height={48}
-          className="brand-mark"
-          decoding="async"
-        />
-      </span>
+      <span
+        className="brand-mark-frame"
+        aria-hidden="true"
+        style={{ backgroundImage: `url("${buildPublicAssetPath(BRAND_ASSETS.icon)}")` }}
+      />
       <span className="brand-wordmark">
         Lecprima<span className="brand-wordmark-dot">.</span>
       </span>

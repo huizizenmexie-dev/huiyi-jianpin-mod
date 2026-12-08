@@ -1,4 +1,10 @@
 {
+  "image_alt": {
+    "workbench": "Composition illustrative d’échantillons d’ingrédients liquides, en poudre et en granulés",
+    "laboratory": "Scène illustrative de laboratoire avec des échantillons d’ingrédients liquides et en poudre",
+    "soybeanField": "Rangées de plants de soja dans un champ ensoleillé",
+    "foodApplications": "Pain tranché, morceaux de chocolat et bol de biscuits"
+  },
   "common": {
     "open_menu": "Ouvrir le menu",
     "close_menu": "Fermer le menu",
@@ -165,7 +171,6 @@
     "hero_subtitle": "Des Sols Noirs de Heilongjiang",
     "hero_title": "Contactez-nous",
     "hero_description": "Pour demander un devis ou un échantillon, précisez votre application, les spécifications recherchées, le volume mensuel estimé et la destination. Pour obtenir un document précis ou poser une question technique, utilisez le formulaire de message ci-dessous.",
-    "hero_image_alt": "Composition illustrative d’échantillons d’ingrédients liquides, en poudre et en granulés",
     "company_name": "Harbin Huiyi Jianpin Import & Export Trade Co., Ltd.",
     "headquarters": "Siège",
     "headquarters_address": "Harbin, Province de Heilongjiang, Chine",
@@ -274,7 +279,6 @@
       "Le site de Liaocheng comprend un atelier GMP de 7 000㎡ dans le Shandong, trois lignes automatisées indépendantes contrôlées par ordinateur et une capacité annuelle de 10 000 tonnes pour les produits de lécithine de soja.",
       "Pour qualifier un fournisseur, demandez le certificat ISO 22000 ou FSSC 22000 en vigueur et vérifiez le site, les produits couverts et la date de validité. Le certificat d’analyse du lot permet de vérifier les insolubles dans l’acétone, l’indice d’acide, l’indice de peroxyde et les métaux lourds."
     ],
-    "story_image_alt": "Scène illustrative de laboratoire avec des échantillons d’ingrédients liquides et en poudre",
     "stats": {
       "gmp_workshop": "Atelier GMP",
       "automated_lines": "Lignes Automatisées",

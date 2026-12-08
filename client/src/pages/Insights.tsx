@@ -27,7 +27,7 @@ export default function Insights() {
           src={HEADER_IMG}
           preset="editorial"
           sizes="100vw"
-          alt=""
+          alt={t("image_alt.soybeanField", "Rows of soybean plants in a sunlit field")}
           pictureClassName="absolute inset-0"
           className="h-full w-full object-cover"
           loading="eager"

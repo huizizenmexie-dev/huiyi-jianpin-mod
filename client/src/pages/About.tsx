@@ -63,7 +63,7 @@ export default function About() {
           src={GMP_IMG}
           preset="editorial"
           sizes="100vw"
-          alt=""
+          alt={t("image_alt.workbench", "Illustrative arrangement of liquid, powder and granular ingredient samples")}
           pictureClassName="absolute inset-0"
           className="h-full w-full object-cover"
           loading="eager"
@@ -119,7 +119,7 @@ export default function About() {
                   src={QUALITY_IMG}
                   preset="editorial"
                   sizes="(max-width: 1023px) 92vw, 560px"
-                  alt={t("about_page.story_image_alt", "Illustrative laboratory scene with liquid and powder ingredient samples")}
+                  alt={t("image_alt.laboratory", "Illustrative laboratory scene with liquid and powder ingredient samples")}
                   className="w-full h-[400px] object-cover"
                 />
               </div>

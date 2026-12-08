@@ -154,14 +154,12 @@ function validate() {
     !robotsUrl.includes("/https://"),
     "robots.txt sitemap URL is not malformed"
   );
-  check(
-    /User-agent: OAI-SearchBot\nAllow: \//.test(robotsText),
-    "robots.txt explicitly allows OAI-SearchBot"
-  );
-  check(
-    /User-agent: GPTBot\nAllow: \//.test(robotsText),
-    "robots.txt explicitly allows GPTBot"
-  );
+  const groups = robotsText.trim().split(/\r?\n\s*\r?\n/).map(group => group.split(/\r?\n/));
+  for (const agent of ["OAI-SearchBot", "GPTBot", "*"]) {
+    const rules = groups.find(group => group.includes(`User-agent: ${agent}`));
+    check(rules?.includes("Allow: /") === true, `robots.txt allows site content for ${agent}`);
+    check(rules?.includes("Disallow: /cdn-cgi/") === true, `robots.txt excludes Cloudflare endpoints for ${agent}`);
+  }
 
   for (const route of routes) {
     const file = htmlPath(route.locale, route.routePath);

@@ -153,7 +153,7 @@ export default function IndustrySolutions() {
           src={HEADER_IMG}
           preset="editorial"
           sizes="100vw"
-          alt=""
+          alt={t("image_alt.foodApplications", "Sliced bread, pieces of chocolate and a bowl of biscuits")}
           pictureClassName="absolute inset-0"
           className="h-full w-full object-cover"
           loading="eager"

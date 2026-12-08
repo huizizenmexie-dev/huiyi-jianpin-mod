@@ -8,6 +8,7 @@ import {
   DEFAULT_LOCALE, RTL_LOCALES, allRoutes, isIndexableRoute, type Locale, type SiteRoute as RouteConfig,
 } from "../client/src/content/routes";
 import { resolveRouteSEO } from "../client/src/content/seo";
+import { CONTACT } from "../client/src/content/site";
 import { buildCanonicalUrl, buildPublicPath, buildRoutePath, buildSitemapUrl } from "../client/src/content/url";
 import { getTranslationValue } from "../client/src/i18n/loadTranslations";
 import { setCachedMessages } from "../client/src/i18n/messages";
@@ -27,6 +28,16 @@ function escapeHtml(value: string) {
     .replace(/"/g, "&quot;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
+}
+
+function keepSalesEmailLinks(body: string) {
+  // Cloudflare's per-address exception keeps the public sales link usable
+  // without its email decoder, including any prefilled inquiry details.
+  return body.replace(
+    /<a\b[^>]*?\shref="mailto:([^"?]+)(?:\?[^"]*)?"[^>]*>[\s\S]*?<\/a>/gi,
+    (link, recipient: string) =>
+      recipient === CONTACT.email ? `<!--email_off-->${link}<!--/email_off-->` : link
+  );
 }
 
 function scriptTag(id: string, data: object) {
@@ -98,17 +109,10 @@ function writeSitemap(routes: RouteConfig[]) {
 }
 
 function writeRobots() {
-  const robots = `User-agent: OAI-SearchBot
-Allow: /
-
-User-agent: GPTBot
-Allow: /
-
-User-agent: *
-Allow: /
-
-Sitemap: ${buildSitemapUrl()}
-`;
+  const groups = ["OAI-SearchBot", "GPTBot", "*"].map(
+    agent => `User-agent: ${agent}\nDisallow: /cdn-cgi/\nAllow: /`
+  );
+  const robots = `${groups.join("\n\n")}\n\nSitemap: ${buildSitemapUrl()}\n`;
   writeFileSync(join(DIST, "robots.txt"), robots, "utf-8");
 }
 
@@ -119,6 +123,8 @@ async function main() {
   }
 
   const template = readFileSync(builtIndex, "utf-8");
+  const styles = (template.match(/<link\b[^>]*>/g) || [])
+    .filter(tag => /rel="(?:stylesheet|icon)"/.test(tag)).join("\n");
   const routes = allRoutes();
   const pageRoutes = await loadStaticRoutes();
 
@@ -126,22 +132,31 @@ async function main() {
     const outputPath = relativeOutputPath(route.locale, route.routePath);
     mkdirSync(dirname(outputPath), { recursive: true });
     setCachedMessages(route.locale, getMessagesSync(route.locale));
-    const body = renderToString(React.createElement(App, {
+    const body = keepSalesEmailLinks(renderToString(React.createElement(App, {
       ssrPath: buildPublicPath(route.locale, route.routePath),
       routes: pageRoutes,
-    }));
+    })));
     writeFileSync(outputPath, injectHtml(template, route, body), "utf-8");
+    if (route.locale === DEFAULT_LOCALE && route.routePath === "/") {
+      // Static hosts can serve the complete English homepage even without JS.
+      // Redirect before starting the localized app so it hydrates at its canonical path.
+      const target = JSON.stringify(buildPublicPath(route.locale, "/")).replace(/</g, "\\u003c");
+      const entry = `<!doctype html>
+<html lang="${route.locale}"><head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script>location.replace(${target} + location.search + location.hash)</script>
+  ${headFor(route)}
+  ${styles}
+</head><body><div id="root">${body}</div></body></html>`;
+      writeFileSync(builtIndex, entry, "utf-8");
+    }
     console.log(`  rendered ${buildRoutePath(route.locale, route.routePath)}`);
   }
-
-  const rootTarget = buildPublicPath(DEFAULT_LOCALE, "/");
-  const rootRedirect = `<!doctype html><html lang="en"><head><meta charset="UTF-8" /><link rel="canonical" href="${buildCanonicalUrl(DEFAULT_LOCALE, "/")}" /><noscript><meta http-equiv="refresh" content="0;url=${rootTarget}" /></noscript></head><body><a id="default-language" href="${rootTarget}">Continue to English homepage</a><script>location.replace(document.getElementById("default-language").getAttribute("href") + location.search + location.hash)</script></body></html>`;
-  writeFileSync(join(DIST, "index.html"), rootRedirect, "utf-8");
 
   // The host serves this file at arbitrary missing URLs. It must work without
   // hydrating against a different pathname, including under a project base.
   const errorBody = renderToStaticMarkup(React.createElement(NotFoundContent, { locale: DEFAULT_LOCALE }));
-  const styles = (template.match(/<link\b[^>]*>/g) || []).filter(tag => /rel="(?:stylesheet|icon)"/.test(tag)).join("\n");
   const errorPage = `<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | Lecprima</title><meta name="robots" content="noindex,follow">${styles}</head><body><main>${errorBody}</main></body></html>`;
   writeFileSync(join(DIST, "404.html"), errorPage, "utf-8");
   mkdirSync(join(DIST, "404"), { recursive: true });

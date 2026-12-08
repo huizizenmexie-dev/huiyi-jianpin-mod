@@ -205,7 +205,7 @@ export default function Contact() {
                 pictureClassName="absolute inset-0"
                 loading="eager"
                 fetchPriority="high"
-                alt={t("contact_page.hero_image_alt", "Illustrative arrangement of liquid, powder and granular ingredient samples")}
+                alt={t("image_alt.workbench", "Illustrative arrangement of liquid, powder and granular ingredient samples")}
                 className="absolute inset-0 h-full w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/55 to-black/25" />

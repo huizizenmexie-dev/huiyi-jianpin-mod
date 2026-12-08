@@ -1,4 +1,10 @@
 {
+  "image_alt": {
+    "workbench": "Composición ilustrativa de muestras de ingredientes líquidos, en polvo y granulados",
+    "laboratory": "Escena ilustrativa de laboratorio con muestras de ingredientes líquidos y en polvo",
+    "soybeanField": "Hileras de plantas de soja en un campo soleado",
+    "foodApplications": "Pan en rebanadas, trozos de chocolate y un cuenco de galletas"
+  },
   "common": {
     "open_menu": "Abrir menú",
     "close_menu": "Cerrar menú",
@@ -165,7 +171,6 @@
     "hero_subtitle": "Del Suelo Negro de Heilongjiang",
     "hero_title": "Póngase en Contacto",
     "hero_description": "Para solicitar una cotización o una muestra, indique la aplicación, las especificaciones, el volumen mensual estimado y el destino. Si necesita un documento concreto o tiene una consulta técnica, utilice el formulario de mensajes que aparece más abajo.",
-    "hero_image_alt": "Composición ilustrativa de muestras de ingredientes líquidos, en polvo y granulados",
     "company_name": "Harbin Huiyi Jianpin Import & Export Trade Co., Ltd.",
     "headquarters": "Sede Central",
     "headquarters_address": "Harbin, Provincia de Heilongjiang, China",
@@ -274,7 +279,6 @@
       "La planta de Liaocheng incluye un taller GMP de 7,000㎡ en Shandong, tres líneas automatizadas independientes controladas por computadora y capacidad anual de 10,000 toneladas para productos de lecitina de soja.",
       "Para evaluar al proveedor, solicita el certificado ISO 22000 o FSSC 22000 vigente y comprueba la planta, los productos cubiertos y la fecha de vencimiento. En el certificado de análisis del lote puedes consultar los insolubles en acetona, la acidez, el índice de peróxidos y los metales pesados."
     ],
-    "story_image_alt": "Escena ilustrativa de laboratorio con muestras de ingredientes líquidos y en polvo",
     "stats": {
       "gmp_workshop": "Taller GMP",
       "automated_lines": "Líneas Automatizadas",
