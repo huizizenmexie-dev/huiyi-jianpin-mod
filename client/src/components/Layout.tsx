@@ -159,6 +159,7 @@ function Navbar() {
             {t("common.get_a_quote", "Get a Quote")}
             <ArrowUpRight size={15} className="directional-arrow" />
           </a>
+          <FloatingContact onOpen={() => setMobileOpen(false)} />
           <button
             ref={menuButtonRef}
             type="button"
@@ -331,10 +332,7 @@ function Footer() {
               {t("homepage.verify_quality", "Review Quality Documents")}
               <ArrowUpRight size={18} className="directional-arrow" />
             </Link>
-            <a
-              href={quoteLink}
-              className="footer-document-link"
-            >
+            <a href={quoteLink} className="footer-document-link">
               {t("common.get_a_quote", "Get a Quote")}
               <ArrowUpRight size={18} className="directional-arrow" />
             </a>
@@ -373,7 +371,7 @@ function FileIcon() {
   );
 }
 
-function FloatingContact() {
+function FloatingContact({ onOpen }: { onOpen: () => void }) {
   const [open, setOpen] = useState(false);
   const [location] = useLocation();
   const { t, locale } = useI18nContext();
@@ -409,11 +407,32 @@ function FloatingContact() {
     };
   }, [open]);
 
+  // The contact page links to its contact details above the forms so the
+  // floating control never sits on top of an input or a submit button.
+  if (getPathWithoutLocale(location) === "/contact") return null;
+
   return (
     <div
       ref={rootRef}
+      onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
       className={`floating-contact ${detailRoute ? "floating-contact-with-bar" : ""}`}
     >
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={() => {
+          if (!open) onOpen();
+          setOpen(value => !value);
+        }}
+        className="floating-contact-button"
+        aria-expanded={open}
+        aria-controls={open ? "floating-contact-options" : undefined}
+        aria-label={t("common.contact_options", "Contact options")}
+      >
+        {open ? <X size={23} /> : <MessageCircle size={23} />}
+      </button>
       {open && (
         <div id="floating-contact-options" className="floating-contact-panel">
           <a
@@ -433,17 +452,6 @@ function FloatingContact() {
           </p>
         </div>
       )}
-      <button
-        ref={buttonRef}
-        type="button"
-        onClick={() => setOpen(value => !value)}
-        className="floating-contact-button"
-        aria-expanded={open}
-        aria-controls="floating-contact-options"
-        aria-label={t("common.contact_options", "Contact options")}
-      >
-        {open ? <X size={23} /> : <MessageCircle size={23} />}
-      </button>
     </div>
   );
 }
@@ -467,7 +475,11 @@ export default function Layout({ children }: { children: ReactNode }) {
           return;
         }
         let id = hash;
-        try { id = decodeURIComponent(hash); } catch { /* A literal percent may be part of the ID. */ }
+        try {
+          id = decodeURIComponent(hash);
+        } catch {
+          /* A literal percent may be part of the ID. */
+        }
         const scrollToAnchor = () => {
           const target = document.getElementById(id);
           if (!target) return false;
@@ -491,8 +503,10 @@ export default function Layout({ children }: { children: ReactNode }) {
     window.addEventListener("pushState", scrollOnPush);
     window.addEventListener("popstate", cancelScroll);
     window.addEventListener("hashchange", cancelScroll);
-    const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-    if (window.location.hash && (!navigation || navigation.type === "navigate")) scrollOnPush();
+    const navigation = performance.getEntriesByType("navigation")[0] as
+      PerformanceNavigationTiming | undefined;
+    if (window.location.hash && (!navigation || navigation.type === "navigate"))
+      scrollOnPush();
     return () => {
       cancelScroll();
       window.removeEventListener("pushState", scrollOnPush);
@@ -508,7 +522,6 @@ export default function Layout({ children }: { children: ReactNode }) {
         {children}
       </main>
       <Footer />
-      <FloatingContact />
     </div>
   );
 }

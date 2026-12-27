@@ -12,6 +12,8 @@ export const QUOTE_REQUIRED_FIELDS = [
   "monthlyQuantity",
 ] as const;
 
+export const INQUIRY_REQUIRED_FIELDS = ["name", "email", "message"] as const;
+
 export const QUOTE_TRACKING_FIELDS = [
   "locale",
   "page_url",
@@ -28,17 +30,12 @@ export const QUOTE_TRACKING_FIELDS = [
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export type Web3FormsStatus = {
-  type: "idle" | "success" | "error";
-  message: string;
-};
-
 export type Web3FormsSubmitResult = {
   success?: boolean;
   message?: string;
 };
 
-export type QuoteValidationResult = {
+type ContactValidationResult = {
   valid: boolean;
   errors: string[];
   payload: Record<string, FormDataEntryValue>;
@@ -52,39 +49,46 @@ function isPresent(value: FormDataEntryValue | undefined) {
   return typeof value === "string" && value.trim().length > 0;
 }
 
-export function validateRequiredFields(values: Record<string, FormDataEntryValue>, requiredFields: string[]) {
-  for (const field of requiredFields) {
-    if (!isPresent(values[field])) {
-      return false;
-    }
+function invalidFields(
+  values: Record<string, FormDataEntryValue>,
+  requiredFields: readonly string[]
+) {
+  const errors = new Set(requiredFields.filter(field => !isPresent(values[field])));
+  if (typeof values.email !== "string" || !isValidEmail(values.email)) {
+    errors.add("email");
   }
-
-  const email = values.email;
-  return typeof email === "string" && isValidEmail(email);
+  return Array.from(errors);
 }
 
-export function validateQuoteRequest(values: Record<string, FormDataEntryValue>): QuoteValidationResult {
-  const errors: string[] = [];
+export function validateRequiredFields(
+  values: Record<string, FormDataEntryValue>,
+  requiredFields: readonly string[]
+) {
+  return invalidFields(values, requiredFields).length === 0;
+}
 
-  for (const field of QUOTE_REQUIRED_FIELDS) {
-    if (!isPresent(values[field])) {
-      errors.push(field);
-    }
-  }
-
-  if (typeof values.email !== "string" || !isValidEmail(values.email)) {
-    errors.push("email");
-  }
-
+function validateRequest(
+  values: Record<string, FormDataEntryValue>,
+  requiredFields: readonly string[]
+): ContactValidationResult {
+  const errors = invalidFields(values, requiredFields);
   if (isPresent(values.botcheck)) {
     errors.push("botcheck");
   }
 
   return {
     valid: errors.length === 0,
-    errors: Array.from(new Set(errors)),
+    errors,
     payload: values,
   };
+}
+
+export function validateQuoteRequest(values: Record<string, FormDataEntryValue>) {
+  return validateRequest(values, QUOTE_REQUIRED_FIELDS);
+}
+
+export function validateInquiryRequest(values: Record<string, FormDataEntryValue>) {
+  return validateRequest(values, INQUIRY_REQUIRED_FIELDS);
 }
 
 export function getEmailInquirySubject(name: FormDataEntryValue | undefined) {

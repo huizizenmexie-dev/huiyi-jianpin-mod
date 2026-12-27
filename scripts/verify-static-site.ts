@@ -243,6 +243,23 @@ async function validate() {
     if (route.routePath === "/contact") {
       const forms = nodes.filter(el => el.tagName === "form" && main[0] && visibleWithin(el, main[0]));
       check(["quoteForm", "inquiryForm"].every(id => forms.some(el => attribute(el, "id") === id)), `${routeLabel} has both visible static forms`);
+      for (const form of forms) {
+        const id = attribute(form, "id");
+        const fields = elements(form);
+        const businessFields = id === "quoteForm"
+          ? ["product", "application", "monthlyQuantity", "destinationPort", "sampleRequest", "message"]
+          : ["inquirySubject", "message"];
+        check(businessFields.every(name => {
+          const field = fields.find(el => attribute(el, "name") === name);
+          return field && attribute(field, "autocomplete") === "off" && !attribute(field, "value") &&
+            !attribute(field, "list") && visibleWithin(field, form);
+        }), `${routeLabel} ${id} starts with blank request fields and disables history suggestions`);
+        const labels = new Set(fields.filter(el => el.tagName === "label").map(el => attribute(el, "for")));
+        const controls = fields.filter(el => ["input", "select", "textarea"].includes(el.tagName) &&
+          attribute(el, "type") !== "hidden" && visibleWithin(el, form));
+        check(controls.every(el => attribute(el, "id") && labels.has(attribute(el, "id"))),
+          `${routeLabel} ${id} labels each visible control`);
+      }
     }
     check(!content.includes("/https://"), `${routeLabel} has no malformed /https:// URL`);
     validateAssetReferences(content, routeLabel);

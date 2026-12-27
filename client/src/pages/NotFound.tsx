@@ -1,4 +1,4 @@
-import { AlertCircle, Home } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { buildLocalizedPublicPath, useI18nContext, type Locale } from "@/i18n";
 import { usePageSEO } from "@/lib/usePageSEO";
 
@@ -16,12 +16,21 @@ export function NotFoundContent({ locale }: { locale: Locale }) {
   const [heading, home] = copy[locale];
   return (
     <div className="min-h-screen flex items-center justify-center bg-warm-ivory">
-      <div className="mx-4 max-w-md text-center">
-        <AlertCircle className="mx-auto mb-6 size-12 text-earth-green" aria-hidden="true" />
-        <h1 className="mb-2 font-heading text-5xl font-bold text-deep-brown">404</h1>
-        <h2 className="mb-6 font-heading text-xl font-semibold text-deep-brown">{heading}</h2>
-        <a href={buildLocalizedPublicPath(locale, "/")} className="button-primary">
-          <Home className="size-4" aria-hidden="true" />{home}
+      <div className="container text-center py-28">
+        <p className="eyebrow" dir="ltr">
+          Lecprima · 404
+        </p>
+        <h1 className="display-heading section-title mb-8">{heading}</h1>
+        <a
+          href={buildLocalizedPublicPath(locale, "/")}
+          className="button-primary"
+        >
+          {home}
+          <ArrowRight
+            className="directional-arrow"
+            size={17}
+            aria-hidden="true"
+          />
         </a>
       </div>
     </div>

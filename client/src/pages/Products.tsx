@@ -1,11 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import {
-  ChevronRight,
-  ArrowRight,
-  ArrowUpRight,
-  SlidersHorizontal,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, SlidersHorizontal } from "lucide-react";
 import { getProducts, filterCategories } from "@/lib/productData";
 import { usePageSEO } from "@/lib/usePageSEO";
 import {
@@ -14,6 +9,7 @@ import {
   buildLocalizedPublicPath,
 } from "@/i18n";
 import { SITE_IMAGES } from "@/content/media";
+import PageIntro from "@/components/PageIntro";
 import ResponsiveImage from "@/components/ResponsiveImage";
 
 const filterLabelKeys: Record<string, string> = {
@@ -39,59 +35,16 @@ export default function Products() {
 
   return (
     <div className="catalogue-page">
-      <section className="catalogue-header">
-        <div className="container">
-          <nav
-            className="breadcrumb"
-            aria-label={t("common.products", "Products")}
-          >
-            <Link href={buildLocalizedPath(locale, "/")}>
-              {t("common.home", "Home")}
-            </Link>
-            <ChevronRight
-              size={14}
-              className="directional-arrow"
-              aria-hidden="true"
-            />
-            <span aria-current="page">{t("common.products", "Products")}</span>
-          </nav>
-          <div className="catalogue-header-grid">
-            <div>
-              <p className="eyebrow">
-                {t("homepage.systems_subtitle", "Product Systems")}
-              </p>
-              <h1 className="display-heading catalogue-title">
-                {t(
-                  "products_page.hero_title",
-                  "Select Lecithin & Phospholipids by Application Problem"
-                )}
-              </h1>
-              <p className="section-description">
-                {t(
-                  "products_page.hero_description",
-                  "Compare form, specification, documentation and validation fit."
-                )}
-              </p>
-            </div>
-            <div className="catalogue-header-visual">
-              <ResponsiveImage
-                src={SITE_IMAGES.hero}
-                preset="editorial"
-                sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 900px) calc(41.667vw - 34px), (max-width: 1023px) calc(40.817vw - 46px), (max-width: 1279px) calc(40.817vw - 53px), 471px"
-                pictureClassName="image-fill"
-                alt={t(
-                  "homepage.hero_subtitle",
-                  "Lecithin and phospholipid ingredients"
-                )}
-                loading="eager"
-                decoding="async"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="catalogue-body">
+      <PageIntro
+        page={t("common.products")}
+        title={t("products_page.hero_title")}
+        description={t("products_page.hero_description")}
+        image={SITE_IMAGES.hero}
+        alt={t("homepage.hero_subtitle")}
+        jumpTo="catalogue"
+        jumpLabel={t("common.all_products")}
+      />
+      <section className="catalogue-body" id="catalogue">
         <div className="container">
           <div className="catalogue-intro">
             <p>
@@ -101,7 +54,7 @@ export default function Products() {
               )}
             </p>
             <a
-              href={buildLocalizedPublicPath(locale, "/contact#quoteForm")}
+              href={buildLocalizedPublicPath(locale, "/contact#inquiryForm")}
               className="text-link"
             >
               {t("homepage.contact_engineer", "Request Technical Data")}
@@ -162,10 +115,12 @@ export default function Products() {
                     loading="lazy"
                     decoding="async"
                   />
-                  <span className="product-form-tag">{product.form}</span>
                 </div>
                 <div className="product-card-content">
-                  <h2>{product.name}</h2>
+                  <span className="eyebrow product-form-tag">
+                    {product.form}
+                  </span>
+                  <h2 className="display-heading">{product.name}</h2>
                   <p className="product-card-subtitle">{product.subtitle}</p>
                   <p className="product-card-specs">{product.listingSpecs}</p>
                   {product.applications[0] && (

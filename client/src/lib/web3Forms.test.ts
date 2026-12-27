@@ -3,6 +3,7 @@ import {
   getEmailInquirySubject,
   isValidEmail,
   QUOTE_REQUIRED_FIELDS,
+  validateInquiryRequest,
   validateQuoteRequest,
   validateRequiredFields,
   WEBSITE_FROM_NAME,
@@ -41,6 +42,21 @@ describe("web3Forms helpers", () => {
   it("builds the Email Inquiry subject from the sender name", () => {
     expect(getEmailInquirySubject(" Alice Buyer ")).toBe("New Email Inquiry from Alice Buyer");
     expect(getEmailInquirySubject("")).toBe("New Email Inquiry from Website Visitor");
+  });
+
+  it("identifies individual inquiry errors without requiring a subject", () => {
+    const valid = { name: "Mina", email: "mina@example.org", message: "COA" };
+    expect(validateInquiryRequest(valid).valid).toBe(true);
+    expect(validateInquiryRequest({ ...valid, name: "  ", message: "" }).errors)
+      .toEqual(["name", "message"]);
+    expect(validateInquiryRequest({ ...valid, email: "mina@" }).errors)
+      .toEqual(["email"]);
+    expect(validateInquiryRequest({ ...valid, botcheck: "on" }).valid).toBe(false);
+  });
+
+  it("reports each missing field once and leaves the destination optional", () => {
+    expect(validateQuoteRequest({}).errors).toEqual(QUOTE_REQUIRED_FIELDS);
+    expect(validateInquiryRequest({}).errors).toEqual(["name", "email", "message"]);
   });
 
   it("uses a branded Web3Forms sender name", () => {

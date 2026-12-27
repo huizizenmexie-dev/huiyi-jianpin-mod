@@ -198,10 +198,6 @@ export default function Home() {
                   decoding="async"
                 />
               </div>
-              <figcaption className="hero-image-caption">
-                <span>Lecprima</span>
-                <span>{t("homepage.systems_subtitle", "Product Systems")}</span>
-              </figcaption>
             </figure>
           </div>
           <div className="hero-confidence-row">
@@ -276,7 +272,7 @@ export default function Home() {
                 <Link
                   key={product.id}
                   href={buildLocalizedPath(locale, `/products/${product.slug}`)}
-                  className="system-card group"
+                  className="system-card"
                 >
                   <div className="system-image-frame">
                     <ResponsiveImage
@@ -288,12 +284,11 @@ export default function Home() {
                       loading="lazy"
                       decoding="async"
                     />
-                    <span className="system-card-arrow" aria-hidden="true">
-                      <ArrowUpRight className="directional-arrow h-5 w-5" />
-                    </span>
                   </div>
                   <div className="system-card-copy">
-                    <h3>{t(`homepage.systems.${index}`, product.name)}</h3>
+                    <h3 className="display-heading">
+                      {t(`homepage.systems.${index}`, product.name)}
+                    </h3>
                     <p>{product.name}</p>
                     <span className="text-link">
                       {t("common.view_details", "View Details")}

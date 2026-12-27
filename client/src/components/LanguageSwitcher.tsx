@@ -23,6 +23,13 @@ export default function LanguageSwitcher() {
 
   const currentName = LOCALE_NAMES[currentLocale];
 
+  const shortLabel =
+    currentLocale === "zh-CN"
+      ? "中文"
+      : currentLocale === "ar"
+        ? "العربية"
+        : currentLocale.split("-")[0].toUpperCase();
+
   const handleLanguageChange = (langCode: Locale) => {
     if (langCode === currentLocale) return;
     const pathWithoutLocale = getPathWithoutLocale(location);
@@ -37,17 +44,11 @@ export default function LanguageSwitcher() {
           variant="ghost"
           size="sm"
           className="language-trigger"
-          aria-label={`${t("common.language", "Language")}: ${currentName}`}
+          aria-label={`${shortLabel} · ${t("common.language", "Language")} (${currentName})`}
           title={currentName}
         >
           <Globe className="h-4 w-4" aria-hidden="true" />
-          <span>
-            {currentLocale === "zh-CN"
-              ? "中文"
-              : currentLocale === "ar"
-                ? "العربية"
-                : currentLocale.split("-")[0].toUpperCase()}
-          </span>
+          <span>{shortLabel}</span>
           <ChevronDown className="h-3 w-3" aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>

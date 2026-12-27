@@ -1,7 +1,8 @@
-import { SITE_IMAGES } from "@/content/media";
+import PageIntro from "@/components/PageIntro";
+import { PRODUCT_IMAGES, SITE_IMAGES } from "@/content/media";
 import ResponsiveImage from "@/components/ResponsiveImage";
 import { Link } from "wouter";
-import { ArrowRight, ChevronRight, FileText } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import {
   INSIGHT_ARTICLES,
   getInsightContent,
@@ -21,126 +22,71 @@ export default function Insights() {
   usePageSEO({ path: "/insights" });
 
   return (
-    <div className="min-w-0 bg-warm-ivory [overflow-wrap:anywhere]">
-      <section className="relative flex min-h-[300px] items-end overflow-hidden pt-24">
-        <ResponsiveImage
-          src={HEADER_IMG}
-          preset="editorial"
-          sizes="100vw"
-          alt={t("image_alt.soybeanField", "Rows of soybean plants in a sunlit field")}
-          pictureClassName="absolute inset-0"
-          className="h-full w-full object-cover"
-          loading="eager"
-          fetchPriority="high"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/65 to-black/60" />
-        <div className="container relative pb-10">
-          <nav className="mb-4 flex items-center gap-2 text-sm text-white/65">
-            <Link
-              href={buildLocalizedPath(locale, "/")}
-              className="hover:text-white transition-colors"
-            >
-              {t("common.home", "Home")}
-            </Link>
-            <ChevronRight className="h-3.5 w-3.5" />
-            <span className="text-white">
-              {t("common.insights", "Insights")}
-            </span>
-          </nav>
-          <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-harvest-gold">
-            {t("insights_page.eyebrow", "Ingredient Guides")}
-          </p>
-          <h1 className="max-w-3xl font-heading text-4xl font-bold leading-tight text-white md:text-5xl">
-            {t(
-              "insights_page.hero_title",
-              "Phospholipid, Lecithin and Functional Food Insights"
-            )}
-          </h1>
-          <p className="mt-4 max-w-3xl text-base leading-relaxed text-white/82 md:text-lg">
-            {t(
-              "insights_page.hero_description",
-              "Practical B2B guides for phosphatidylcholine, phosphatidylserine, lecithin, clean-label ingredients, functional beverages, and application-led formulation."
-            )}
-          </p>
-        </div>
-      </section>
-
-      <section className="border-b border-border bg-white">
-        <div className="container grid gap-6 py-8 md:grid-cols-[1fr_0.7fr] md:items-center">
-          <div>
-            <h2 className="font-heading text-2xl font-semibold text-deep-brown">
-              {t(
-                "insights_page.intro_title",
-                "Application-led reading for formulation and procurement teams"
-              )}
-            </h2>
-            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-medium-gray">
-              {t(
-                "insights_page.intro_description",
-                "These articles are written as safe selection guides. They connect buyers to real product pages and avoid unsupported claims about certifications, performance, pricing, stock, delivery time, or universal use rates."
-              )}
-            </p>
-          </div>
-          <div className="rounded-lg border border-border bg-warm-ivory p-5">
-            <p className="text-sm font-semibold text-deep-brown">
-              {t("insights_page.context_title", "Grounded sourcing context")}
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-medium-gray">
-              {t(
-                "insights_page.context_description",
-                "Start with the application, product form, documentation need, destination, and quantity range before discussing samples or commercial terms."
-              )}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-12 lg:py-18">
+    <div className="insights-page">
+      <PageIntro
+        page={t("common.insights")}
+        title={t("insights_page.hero_title")}
+        description={t("insights_page.hero_description")}
+        image={HEADER_IMG}
+        alt={t("image_alt.soybeanField")}
+        jumpTo="guides"
+        jumpLabel={t("insights_page.eyebrow")}
+      />
+      <section className="paper-section" id="guides">
         <div className="container">
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="guides-heading">
+            <div>
+              <h2 className="display-heading section-title">
+                {t("insights_page.intro_title")}
+              </h2>
+              <p className="section-description">
+                {t("insights_page.intro_description")}
+              </p>
+            </div>
+            <aside>
+              <h3>{t("insights_page.context_title")}</h3>
+              <p>{t("insights_page.context_description")}</p>
+            </aside>
+          </div>
+          <div className="guide-list">
             {readyArticles.map(article => {
               const content = getInsightContent(article, locale);
               if (!content) return null;
-
+              const leadProduct = article.productSlugs[0];
               return (
-                <Link
-                  key={article.slug}
-                  href={buildLocalizedPath(locale, insightPath(article.slug))}
-                  className="min-w-0"
-                >
-                  <article lang={locale} className="group flex h-full min-w-0 flex-col rounded-lg border border-border bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-earth-green hover:shadow-lg">
-                    <div className="mb-4 flex items-start justify-between gap-4">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-soft-green text-earth-green">
-                        <FileText className="h-5 w-5" aria-hidden="true" />
-                      </div>
-                      <span className="rounded-full border border-border px-3 py-1 text-xs font-medium text-medium-gray">
+                <article key={article.slug} lang={locale}>
+                  <Link
+                    href={buildLocalizedPath(locale, insightPath(article.slug))}
+                    className="guide-link"
+                  >
+                    <ResponsiveImage
+                      src={PRODUCT_IMAGES[leadProduct]}
+                      alt=""
+                      preset="product"
+                      sizes="(max-width: 639px) 88px, 164px"
+                    />
+                    <div>
+                      <p className="eyebrow">
                         {article.ctaType === "application"
-                          ? t("insights_page.application_label", "Application")
-                          : t("insights_page.procurement_label", "Procurement")}
-                      </span>
+                          ? t("insights_page.application_label")
+                          : t("insights_page.procurement_label")}
+                      </p>
+                      <h3 className="display-heading">{content.title}</h3>
+                      <p className="guide-summary">{content.summary}</p>
+                      <p className="guide-topics">
+                        {content.keywords.slice(0, 3).join("  ·  ")}
+                      </p>
                     </div>
-                    <h3 className="font-heading text-xl font-semibold leading-snug text-deep-brown transition-colors group-hover:text-earth-green">
-                      {content.title}
-                    </h3>
-                    <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-medium-gray">
-                      {content.summary}
-                    </p>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {content.keywords.slice(0, 3).map(keyword => (
-                        <span
-                          key={keyword}
-                          className="rounded-full bg-warm-ivory px-3 py-1 text-xs text-medium-gray"
-                        >
-                          {keyword}
-                        </span>
-                      ))}
-                    </div>
-                    <div className="mt-auto flex items-center gap-2 pt-5 text-sm font-semibold text-earth-green">
-                      {t("insights_page.read_guide", "Read guide")}
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </div>
-                  </article>
-                </Link>
+                    <span className="text-link">
+                      {t("insights_page.read_guide")}
+                      <ArrowRight
+                        className="directional-arrow"
+                        size={17}
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </Link>
+                </article>
               );
             })}
           </div>
