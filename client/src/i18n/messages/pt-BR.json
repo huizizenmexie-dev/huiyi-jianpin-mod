@@ -6,6 +6,8 @@
     "foodApplications": "Pão fatiado, pedaços de chocolate e uma tigela de biscoitos"
   },
   "common": {
+    "language_error": "Não foi possível trocar o idioma. Tente novamente.",
+    "skip_to_content": "Ir para o conteúdo principal",
     "open_menu": "Abrir menu",
     "close_menu": "Fechar menu",
     "language": "Idioma",
@@ -165,6 +167,11 @@
     "whatsapp_contact": "Contato WhatsApp"
   },
   "contact_page": {
+    "documents": "Documentos desejados (opcional)",
+    "request_template": "Tenho interesse em {product}. Poderiam me ajudar a solicitar {request}?",
+    "retained": "Os dados foram mantidos. Tente novamente ou envie um e-mail.",
+    "retry": "Tentar novamente",
+    "sample_item": "Amostra",
     "seo_title": "Contato Lecprima | Consulta de Abastecimento Estável de Lecitina de Soja",
     "seo_description": "Contate a Lecprima para solicitações de cotação de lecitina de soja, fosfolípidos, proteína de soja e fibra, documentação, amostras e suporte de abastecimento global estável.",
     "seo_keywords": "contato fornecedor lecitina de soja, solicitação cotação fosfolípidos, consulta abastecimento estável ingredientes, contato Lecprima",

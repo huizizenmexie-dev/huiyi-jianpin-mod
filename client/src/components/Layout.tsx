@@ -11,12 +11,6 @@ import {
   MessageCircle,
   Phone,
 } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import LanguageSwitcher from "./LanguageSwitcher";
 import Brand from "./Brand";
 import {
@@ -26,7 +20,7 @@ import {
   getPathWithoutLocale,
 } from "@/i18n";
 import { CONTACT, SITE_BRAND_STATEMENT } from "@/content/site";
-import { useQuoteRequestLink } from "@/lib/quoteRequestLink";
+import { useProductWhatsAppLink, useQuoteRequestLink } from "@/lib/quoteRequestLink";
 
 function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -34,7 +28,8 @@ function Navbar() {
   const [location] = useLocation();
   const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const { isRTL, t, locale } = useI18nContext();
+  const desktopProducts = useRef<HTMLDetailsElement>(null);
+  const { t, locale } = useI18nContext();
   const productListingNames = getProductListingNames(locale);
   const route = getPathWithoutLocale(location);
   const quoteLink = useQuoteRequestLink();
@@ -62,7 +57,19 @@ function Navbar() {
   useEffect(() => {
     setMobileOpen(false);
     setProductsOpen(false);
+    if (desktopProducts.current) desktopProducts.current.open = false;
   }, [location]);
+
+  useEffect(() => {
+    const desktop = desktopProducts.current;
+    const closeDesktop = (event: PointerEvent) => {
+      if (desktop?.open && event.target instanceof Node && !desktop.contains(event.target)) {
+        desktop.open = false;
+      }
+    };
+    document.addEventListener("pointerdown", closeDesktop);
+    return () => document.removeEventListener("pointerdown", closeDesktop);
+  }, []);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -88,11 +95,19 @@ function Navbar() {
   }, [mobileOpen]);
 
   return (
-    <header className="site-header" ref={headerRef}>
-      <nav
-        className="container header-inner"
-        aria-label={t("footer.quick_links", "Quick Links")}
-      >
+    <header
+      className="site-header"
+      ref={headerRef}
+      onBlur={event => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+          setMobileOpen(false);
+        }
+      }}
+    >
+      <a className="skip-link" href="#main-content">
+        {t("common.skip_to_content", "Skip to main content")}
+      </a>
+      <div className="container header-inner">
         <Link
           href={buildLocalizedPath(locale, "/")}
           className="brand-home"
@@ -100,47 +115,57 @@ function Navbar() {
         >
           <Brand />
         </Link>
-        <div className="desktop-navigation">
+        <nav
+          className="desktop-navigation"
+          aria-label={t("footer.quick_links", "Quick Links")}
+        >
           {navLinks.map(link =>
             link.dropdown ? (
-              <DropdownMenu key={link.path} dir={isRTL ? "rtl" : "ltr"}>
-                <DropdownMenuTrigger
-                  className={`nav-link ${isActive(link.path) ? "is-active" : ""}`}
-                >
+              <details
+                key={link.path}
+                className="product-navigation"
+                ref={desktopProducts}
+                onBlur={event => {
+                  if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+                    event.currentTarget.open = false;
+                  }
+                }}
+                onKeyDown={event => {
+                  if (event.key === "Escape" && event.currentTarget.open) {
+                    event.currentTarget.open = false;
+                    event.currentTarget.querySelector("summary")?.focus();
+                  }
+                }}
+              >
+                <summary className={`nav-link ${isActive(link.path) ? "is-active" : ""}`}>
                   {link.label}
                   <ChevronDown size={13} aria-hidden="true" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="start"
-                  sideOffset={15}
+                </summary>
+                <div
                   className="product-nav-dropdown"
+                  onClick={() => {
+                    if (desktopProducts.current) desktopProducts.current.open = false;
+                  }}
                 >
-                  <DropdownMenuItem asChild>
-                    <Link
-                      href={buildLocalizedPath(locale, "/products")}
-                      className="font-semibold"
-                    >
-                      {t("common.all_products", "All Products")}
-                      <ArrowRight
-                        size={15}
-                        className="ms-auto directional-arrow"
-                      />
-                    </Link>
-                  </DropdownMenuItem>
+                  <Link
+                    href={buildLocalizedPath(locale, "/products")}
+                    className="font-semibold"
+                    aria-current={route === "/products" ? "page" : undefined}
+                  >
+                    {t("common.all_products", "All Products")}
+                    <ArrowRight size={15} className="ms-auto directional-arrow" />
+                  </Link>
                   {productListingNames.map(product => (
-                    <DropdownMenuItem key={product.slug} asChild>
-                      <Link
-                        href={buildLocalizedPath(
-                          locale,
-                          `/products/${product.slug}`
-                        )}
-                      >
-                        {product.name}
-                      </Link>
-                    </DropdownMenuItem>
+                    <Link
+                      key={product.slug}
+                      href={buildLocalizedPath(locale, `/products/${product.slug}`)}
+                      aria-current={route === `/products/${product.slug}` ? "page" : undefined}
+                    >
+                      {product.name}
+                    </Link>
                   ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+                </div>
+              </details>
             ) : (
               <Link
                 key={link.path}
@@ -152,7 +177,7 @@ function Navbar() {
               </Link>
             )
           )}
-        </div>
+        </nav>
         <div className="header-actions">
           <LanguageSwitcher />
           <a href={quoteLink} className="button-primary header-quote">
@@ -170,12 +195,12 @@ function Navbar() {
                 : t("common.open_menu", "Open menu")
             }
             aria-expanded={mobileOpen}
-            aria-controls="mobile-navigation"
+            aria-controls={mobileOpen ? "mobile-navigation" : undefined}
           >
             {mobileOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
-      </nav>
+      </div>
       {mobileOpen && (
         <nav
           id="mobile-navigation"
@@ -190,7 +215,7 @@ function Navbar() {
                     <Link
                       href={buildLocalizedPath(locale, link.path)}
                       className="mobile-nav-link"
-                      aria-current={isActive(link.path) ? "page" : undefined}
+                      aria-current={route === link.path ? "page" : undefined}
                     >
                       {link.label}
                     </Link>
@@ -199,7 +224,7 @@ function Navbar() {
                       onClick={() => setProductsOpen(open => !open)}
                       className="mobile-product-toggle"
                       aria-expanded={productsOpen}
-                      aria-controls="mobile-product-links"
+                      aria-controls={productsOpen ? "mobile-product-links" : undefined}
                       aria-label={t("common.all_products", "All Products")}
                     >
                       <ChevronDown
@@ -220,6 +245,9 @@ function Navbar() {
                             locale,
                             `/products/${product.slug}`
                           )}
+                          aria-current={
+                            route === `/products/${product.slug}` ? "page" : undefined
+                          }
                         >
                           {product.name}
                         </Link>
@@ -374,6 +402,7 @@ function FileIcon() {
 }
 
 function FloatingContact() {
+  const whatsappLink = useProductWhatsAppLink();
   const [open, setOpen] = useState(false);
   const [location] = useLocation();
   const { t, locale } = useI18nContext();
@@ -412,8 +441,24 @@ function FloatingContact() {
   return (
     <div
       ref={rootRef}
+      onBlur={event => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+          setOpen(false);
+        }
+      }}
       className={`floating-contact ${detailRoute ? "floating-contact-with-bar" : ""}`}
     >
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={() => setOpen(value => !value)}
+        className="floating-contact-button"
+        aria-expanded={open}
+        aria-controls={open ? "floating-contact-options" : undefined}
+        aria-label={t("common.contact_options", "Contact options")}
+      >
+        {open ? <X size={23} /> : <MessageCircle size={23} />}
+      </button>
       {open && (
         <div id="floating-contact-options" className="floating-contact-panel">
           <a
@@ -423,7 +468,7 @@ function FloatingContact() {
             <Mail size={19} />
             <span>{t("contact_page.email_inquiry", "Email Inquiry")}</span>
           </a>
-          <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer">
+          <a href={whatsappLink} target="_blank" rel="noopener noreferrer">
             <Phone size={19} />
             <span>{t("common.whatsapp", "WhatsApp")}</span>
           </a>
@@ -433,17 +478,6 @@ function FloatingContact() {
           </p>
         </div>
       )}
-      <button
-        ref={buttonRef}
-        type="button"
-        onClick={() => setOpen(value => !value)}
-        className="floating-contact-button"
-        aria-expanded={open}
-        aria-controls="floating-contact-options"
-        aria-label={t("common.contact_options", "Contact options")}
-      >
-        {open ? <X size={23} /> : <MessageCircle size={23} />}
-      </button>
     </div>
   );
 }
@@ -504,7 +538,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="site-layout">
       <Navbar />
-      <main id="main-content" className="site-main">
+      <main id="main-content" className="site-main" tabIndex={-1}>
         {children}
       </main>
       <Footer />

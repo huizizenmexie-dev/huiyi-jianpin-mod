@@ -5,6 +5,7 @@
 
 import { DEFAULT_LOCALE, LOCALES, RTL_LOCALES, LOCALE_NAMES, type Locale } from "../i18n/config";
 import { INSIGHT_ARTICLES, getInsightBySlug } from "./insights-index";
+import { PRODUCT_SLUGS } from "./productSlugs";
 import { approvedTranslations, type TranslationStatus } from "./translation-status";
 export { DEFAULT_LOCALE, LOCALES, RTL_LOCALES, type Locale };
 export type { TranslationStatus } from "./translation-status";
@@ -31,21 +32,7 @@ export const NOINDEX_LOCALES: Locale[] = LOCALES.filter(
   l => LOCALE_STATUS[l].status !== "ready"
 );
 
-/** All product slugs — must match productData.ts */
-export const PRODUCT_SLUGS = [
-  "soy-lecithin-granules",
-  "soy-lecithin-liquid",
-  "soy-lecithin-powder",
-  "modified-soy-lecithin",
-  "phosphatidylcholine",
-  "phosphatidylserine",
-  "sunflower-lecithin",
-  "soy-dietary-fiber",
-  "soy-protein-isolate",
-  "soy-oligosaccharide-small-pack",
-] as const;
-
-export type ProductSlug = (typeof PRODUCT_SLUGS)[number];
+export { PRODUCT_SLUGS, type ProductSlug } from "./productSlugs";
 
 export const INSIGHT_SLUGS = INSIGHT_ARTICLES.map(article => article.slug);
 export type { InsightSlug } from "./insights-index";

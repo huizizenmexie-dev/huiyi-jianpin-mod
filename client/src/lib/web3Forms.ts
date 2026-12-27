@@ -94,6 +94,9 @@ export function getEmailInquirySubject(name: FormDataEntryValue | undefined) {
 
 export function formDataToWeb3FormsPayload(formData: FormData) {
   const payload = Object.fromEntries(formData.entries()) as Record<string, FormDataEntryValue>;
+  if (formData.has("documents")) {
+    payload.documents = formData.getAll("documents").join(", ");
+  }
 
   if (payload.formType === "Email Inquiry") {
     payload.subject = getEmailInquirySubject(payload.name);

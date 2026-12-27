@@ -144,6 +144,13 @@ export default function IndustrySolutions() {
     activeFilter === "All"
       ? solutions
       : solutions.filter((s) => s.category === activeFilter);
+  const columns = {
+    industry: t("industry_page.table.industry", "Industry"),
+    painPoints: t("industry_page.table.pain_points", "Key Pain Points"),
+    products: t("industry_page.table.products", "Recommended Products"),
+    dosage: t("industry_page.table.dosage", "Dosage"),
+    effect: t("industry_page.table.effect", "Technical Effect"),
+  };
 
   return (
     <div>
@@ -211,14 +218,17 @@ export default function IndustrySolutions() {
           </div>
 
           <FadeIn>
-            <div className="flex flex-wrap gap-2 mb-8">
+            <div className="flex flex-wrap gap-2 mb-8" role="group" aria-label={columns.industry}>
               {filterTags.map((tag) => (
                 <button
                   key={tag}
+                  type="button"
+                  aria-pressed={activeFilter === tag}
+                  aria-controls="industry-table"
                   onClick={() => setActiveFilter(tag)}
-                  className={`px-4 py-1.5 text-sm font-medium rounded-full transition-all duration-200 ${
+                  className={`min-h-11 px-4 py-1.5 text-sm font-medium rounded-full transition-colors duration-200 ${
                     activeFilter === tag
-                      ? "bg-earth-green text-white"
+                      ? "bg-earth-green text-white underline underline-offset-4"
                       : "bg-white text-medium-gray border border-border hover:border-earth-green hover:text-earth-green"
                   }`}
                 >
@@ -228,16 +238,24 @@ export default function IndustrySolutions() {
             </div>
           </FadeIn>
 
-          <FadeIn delay={100}>
-            <div className="overflow-x-auto rounded-xl border border-border shadow-sm">
-              <table className="w-full min-w-[900px]">
+          <FadeIn className="@container" delay={100}>
+            <div
+              className="solutions-table overflow-x-auto rounded-xl border border-border shadow-sm"
+              role="region"
+              tabIndex={0}
+              aria-labelledby="industry-caption"
+            >
+              <table id="industry-table" className="w-full min-w-[900px] text-start">
+                <caption id="industry-caption" className="sr-only">
+                  {t("industry_page.hero_title", "Problem-to-Product Application Guide")}
+                </caption>
                 <thead>
                   <tr className="bg-earth-green text-white">
-                    <th className="px-4 py-3 text-left text-sm font-heading font-semibold">{t("industry_page.table.industry", "Industry")}</th>
-                    <th className="px-4 py-3 text-left text-sm font-heading font-semibold">{t("industry_page.table.pain_points", "Key Pain Points")}</th>
-                    <th className="px-4 py-3 text-left text-sm font-heading font-semibold">{t("industry_page.table.products", "Recommended Products")}</th>
-                    <th className="px-4 py-3 text-left text-sm font-heading font-semibold">{t("industry_page.table.dosage", "Dosage")}</th>
-                    <th className="px-4 py-3 text-left text-sm font-heading font-semibold">{t("industry_page.table.effect", "Technical Effect")}</th>
+                    {Object.entries(columns).map(([key, label]) => (
+                      <th key={key} scope="col" className="px-4 py-3 text-start text-sm font-heading font-semibold">
+                        {label}
+                      </th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
@@ -250,19 +268,19 @@ export default function IndustrySolutions() {
                         i % 2 === 0 ? "bg-light-green/30" : "bg-white"
                       } hover:bg-soft-green transition-colors`}
                     >
-                      <td className="px-4 py-3 text-sm font-heading font-semibold text-deep-brown align-top whitespace-nowrap">
+                      <th scope="row" className="px-4 py-3 text-start text-sm font-heading font-semibold text-deep-brown align-top">
                         {t(`industry_page.solutions.${rowIndex}.industry`, row.industry)}
-                      </td>
-                      <td className="px-4 py-3 text-sm text-medium-gray align-top">
+                      </th>
+                      <td data-label={columns.painPoints} className="px-4 py-3 text-sm text-medium-gray align-top">
                         {t(`industry_page.solutions.${rowIndex}.pain_points`, row.painPoints)}
                       </td>
-                      <td className="px-4 py-3 text-sm text-earth-green font-medium align-top">
+                      <td data-label={columns.products} className="px-4 py-3 text-sm text-earth-green font-medium align-top">
                         {t(`industry_page.solutions.${rowIndex}.products`, row.products)}
                       </td>
-                      <td className="px-4 py-3 text-sm font-mono text-medium-gray align-top">
+                      <td data-label={columns.dosage} className="px-4 py-3 text-sm font-mono text-medium-gray align-top">
                         {t(`industry_page.solutions.${rowIndex}.dosage`, row.dosage)}
                       </td>
-                      <td className="px-4 py-3 text-sm text-medium-gray align-top">
+                      <td data-label={columns.effect} className="px-4 py-3 text-sm text-medium-gray align-top">
                         {t(`industry_page.solutions.${rowIndex}.effect`, row.effect)}
                       </td>
                     </tr>

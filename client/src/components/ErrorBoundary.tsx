@@ -1,4 +1,3 @@
-import { cn } from "@/lib/utils";
 import { buildPublicPath } from "@/content/url";
 import { getLocaleFromPath } from "@/i18n/locale";
 import { DEFAULT_LOCALE, type Locale } from "@/i18n/config";
@@ -65,11 +64,7 @@ class ErrorBoundary extends Component<Props, State> {
 
               <button
                 onClick={() => window.location.reload()}
-                className={cn(
-                  "flex items-center gap-2 px-4 py-2 rounded-lg",
-                  "bg-primary text-primary-foreground",
-                  "hover:opacity-90 cursor-pointer"
-                )}
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 cursor-pointer"
               >
                 <RotateCcw size={16} />
                 {errorCopy("reload_page", "Reload Page")}
@@ -99,11 +94,7 @@ class ErrorBoundary extends Component<Props, State> {
             <div className="flex flex-col sm:flex-row gap-4 w-full">
               <button
                 onClick={() => window.location.reload()}
-                className={cn(
-                  "flex items-center justify-center gap-2 px-6 py-3 rounded-lg",
-                  "bg-earth-green text-white font-medium",
-                  "hover:bg-earth-green-dark transition-colors"
-                )}
+                className="flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-earth-green text-white font-medium hover:bg-earth-green-dark transition-colors"
               >
                 <RotateCcw size={18} />
                 {errorCopy("try_again", "Try Again")}
@@ -111,11 +102,7 @@ class ErrorBoundary extends Component<Props, State> {
 
               <a
                 href={buildPublicPath("en", "/")}
-                className={cn(
-                  "flex items-center justify-center gap-2 px-6 py-3 rounded-lg",
-                  "border-2 border-earth-green text-earth-green font-medium",
-                  "hover:bg-earth-green hover:text-white transition-colors"
-                )}
+                className="flex items-center justify-center gap-2 px-6 py-3 rounded-lg border-2 border-earth-green text-earth-green font-medium hover:bg-earth-green hover:text-white transition-colors"
               >
                 <Home size={18} />
                 {errorCopy("go_home", "Go to Homepage")}

@@ -6,6 +6,24 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import { normalizeBasePath } from "./client/src/content/url";
+import { isValidLocale } from "./client/src/i18n/config";
+import { getProducts } from "./client/src/lib/productData";
+
+// Compile the existing translation tables once per language. Each browser
+// import contains only the requested catalogue and has a content-hashed URL.
+const cataloguePrefix = "virtual:catalogue/";
+const localizedCatalogue: Plugin = {
+  name: "localized-catalogue",
+  resolveId(id) {
+    if (id.startsWith(cataloguePrefix)) return "\0" + id;
+  },
+  load(id) {
+    if (!id.startsWith("\0" + cataloguePrefix)) return;
+    const locale = id.slice(cataloguePrefix.length + 1);
+    if (!isValidLocale(locale)) throw new Error(`Unknown catalogue: ${locale}`);
+    return `export default ${JSON.stringify(getProducts(locale))};`;
+  },
+};
 
 // Vite's SPA preview otherwise serves the homepage with HTTP 200 for missing
 // routes. Use the same error document a static deployment serves.
@@ -31,9 +49,10 @@ const staticPreview: Plugin = {
 
 const plugins = [
   staticPreview,
+  localizedCatalogue,
   react(),
   tailwindcss(),
-  jsxLocPlugin(),
+  { ...jsxLocPlugin(), apply: "serve" as const },
   legacy({
     targets: ["defaults", "not IE 11"],
     polyfills: ["es.promise", "es.array.iterator", "es.object.assign"],
@@ -57,13 +76,7 @@ export default defineConfig({
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
     target: "es2017",
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          ui: ["@radix-ui/react-dropdown-menu"],
-        },
-      },
-    },
+    manifest: true,
   },
   server: {
     port: 3000,

@@ -11,6 +11,7 @@ import {
 } from "./productDirectory";
 
 export {
+  filterCategories,
   getProductListingNames,
   getProductMetaDescription,
   productListingNames,
@@ -670,7 +671,7 @@ export function getProducts(locale: Locale = DEFAULT_LOCALE): Product[] {
   );
 }
 
-export const products = getProducts();
+export const products = /* @__PURE__ */ getProducts();
 
 export function getProductBySlug(
   slug: string,
@@ -679,12 +680,3 @@ export function getProductBySlug(
   const product = getProductSummaryBySlug(slug, locale);
   return product ? localizedProduct(product, locale) : undefined;
 }
-
-export const filterCategories = [
-  "All",
-  "Liquid",
-  "Powder",
-  "High-Purity",
-  "Allergen-Free",
-  "Protein/Fiber",
-];

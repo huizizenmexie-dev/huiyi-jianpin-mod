@@ -1,6 +1,10 @@
 import { useEffect } from "react";
 import { useI18nContext } from "@/i18n";
+import { buildCanonicalUrl } from "@/content/url";
+import type { Product } from "./productData";
+
 interface SEOData {
+  product?: Product;
   title?: string;
   description?: string;
   keywords?: string;
@@ -79,6 +83,15 @@ export function usePageSEO(seoData: SEOData) {
 
   useEffect(() => {
     if (loading) return;
+    // The static generator already wrote the complete head. Consume this marker
+    // once so later navigations (including Back) still update the metadata.
+    const initial = document.querySelector<HTMLLinkElement>(
+      'link[rel="canonical"][data-prerendered]'
+    );
+    if (initial) {
+      initial.removeAttribute("data-prerendered");
+      if (initial.href === buildCanonicalUrl(locale, seoData.path)) return;
+    }
     if (seoData.path === "/404") {
       document.querySelectorAll('[data-managed-seo="route"]').forEach(node => node.remove());
       document.title = seoData.title || "404 | Lecprima";
@@ -87,13 +100,13 @@ export function usePageSEO(seoData: SEOData) {
     }
     let active = true;
 
-    const resolver = seoData.path.startsWith("/products/") ? import("@/content/seo") : import("@/content/routeSeo");
-    void resolver.then(({ resolveRouteSEO }) => {
+    void import("@/content/routeSeo").then(({ resolveRouteSEO }) => {
       if (!active) return;
 
       const seo = resolveRouteSEO({
         locale,
         routePath: seoData.path,
+        product: seoData.product,
         translate: t,
         title: seoData.title,
         description: seoData.description,
@@ -135,5 +148,5 @@ export function usePageSEO(seoData: SEOData) {
     return () => {
       active = false;
     };
-  }, [seoData.description, seoData.image, seoData.keywords, seoData.path, seoData.title, locale, t, loading]);
+  }, [seoData.description, seoData.image, seoData.keywords, seoData.path, seoData.product, seoData.title, locale, t, loading]);
 }

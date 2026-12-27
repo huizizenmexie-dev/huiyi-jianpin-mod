@@ -19,8 +19,8 @@ import {
   SITE_NAME,
 } from "./site";
 import type { Product } from "../lib/productData";
-import { getProductSummaryBySlug, getProductMetaDescription } from "../lib/productDirectory";
-import { getInsightBySlug, getInsightContent } from "./insights-index";
+import { getProductDirectory, getProductSummaryBySlug, getProductMetaDescription } from "../lib/productDirectory";
+import { getInsightBySlug, getInsightContent, INSIGHT_ARTICLES, insightPath } from "./insights-index";
 import { URLS, buildRoutePath, createUrlSystem, stripLocale } from "./url";
 
 type UrlSystem = ReturnType<typeof createUrlSystem>;
@@ -278,20 +278,51 @@ function liaochengFacilitySchema(urls: UrlSystem) {
   };
 }
 
+function collectionSchema(locale: Locale, path: string, urls: UrlSystem, title: string) {
+  if (path !== "/products/" && path !== "/insights/") return null;
+  const products = path === "/products/";
+  const entries = products
+    ? getProductDirectory(locale).map(({ slug, name }) => ({ name, path: `/products/${slug}` }))
+    : INSIGHT_ARTICLES.flatMap(article => {
+        const content = getInsightContent(article, locale);
+        return content && article.localeStatus[locale] === "ready"
+          ? [{ name: content.title, path: insightPath(article.slug) }]
+          : [];
+      });
+  const canonical = urls.canonicalUrl(locale, path);
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "@id": `${canonical}#items`,
+    name: title,
+    numberOfItems: entries.length,
+    itemListElement: entries.map((entry, index) => {
+      const url = urls.canonicalUrl(locale, entry.path);
+      return {
+        "@type": "ListItem",
+        position: index + 1,
+        name: entry.name,
+        url,
+        item: { "@id": `${url}#${products ? "product" : "article"}` },
+      };
+    }),
+  };
+}
+
 function webPageSchema(
   locale: Locale,
   routePath: string,
   urls: UrlSystem,
   title: string,
-  description: string
+  description: string,
+  mainEntityId?: string
 ) {
   const canonical = urls.canonicalUrl(locale, routePath);
-  const slug = productSlug(routePath);
-  const articleSlug = insightSlug(routePath);
+  const collection = routePath === "/products/" || routePath === "/insights/";
 
   return {
     "@context": "https://schema.org",
-    "@type": slug ? "ItemPage" : articleSlug ? "ArticlePage" : "WebPage",
+    "@type": collection ? "CollectionPage" : productSlug(routePath) ? "ItemPage" : "WebPage",
     "@id": webpageId(canonical),
     url: canonical,
     name: title,
@@ -299,8 +330,7 @@ function webPageSchema(
     inLanguage: locale,
     isPartOf: { "@id": websiteId(urls) },
     about: { "@id": brandId(urls) },
-    ...(slug ? { mainEntity: { "@id": `${canonical}#product` } } : {}),
-    ...(articleSlug ? { mainEntity: { "@id": `${canonical}#article` } } : {}),
+    ...(mainEntityId ? { mainEntity: { "@id": mainEntityId } } : {}),
   };
 }
 
@@ -461,6 +491,9 @@ export function resolveRouteSEO({
       ]
     : [];
 
+  const collection = collectionSchema(locale, normalizedRoute, urls, resolvedTitle);
+  const article = articleSchema(locale, normalizedRoute, urls);
+  const detail = product && productSchema(product, locale, normalizedRoute, urls);
   const jsonLd: ManagedJsonLd[] = [
     { id: "ld-organization", data: organizationSchema(urls) },
     { id: "ld-brand", data: brandSchema(urls) },
@@ -473,7 +506,8 @@ export function resolveRouteSEO({
         normalizedRoute,
         urls,
         resolvedTitle,
-        resolvedDescription
+        resolvedDescription,
+        (collection || article || detail)?.["@id"]
       ),
     },
     {
@@ -482,9 +516,8 @@ export function resolveRouteSEO({
     },
   ];
 
-  if (product) jsonLd.push({ id: "ld-product", data: productSchema(product, locale, normalizedRoute, urls) });
-
-  const article = articleSchema(locale, normalizedRoute, urls);
+  if (collection) jsonLd.push({ id: "ld-items", data: collection });
+  if (detail) jsonLd.push({ id: "ld-product", data: detail });
   if (article) jsonLd.push({ id: "ld-article", data: article });
 
   return {

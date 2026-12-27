@@ -6,6 +6,8 @@
     "foodApplications": "切片面包、巧克力块和一碗饼干"
   },
   "common": {
+    "language_error": "语言切换失败，请重试。",
+    "skip_to_content": "跳至主要内容",
     "open_menu": "打开菜单",
     "close_menu": "关闭菜单",
     "language": "语言",
@@ -445,6 +447,11 @@
     "read_guide": "阅读指南"
   },
   "contact_page": {
+    "documents": "所需资料（可多选，选填）",
+    "request_template": "我想了解「{product}」，请协助我申请{request}。",
+    "retained": "已保留填写内容。请重试或通过邮件联系我们。",
+    "retry": "重新提交",
+    "sample_item": "样品",
     "seo_title": "联系 Lecprima | 稳定大豆卵磷脂供应询盘",
     "seo_description": "向 Lecprima 咨询大豆或葵花卵磷脂、磷脂及大豆原料的报价、样品和技术资料。报价表可填写目标产品、应用、预计月用量、目的港及样品需求。如需核对某项规格或索取文件，可在留言表单中注明牌号与所需资料，也可以通过页面列出的电子邮箱直接联系。",
     "seo_keywords": "联系大豆卵磷脂供应商, 磷脂报价请求, 稳定原料供应询盘, Lecprima 联系方式",

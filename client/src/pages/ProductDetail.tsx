@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams } from "wouter";
 import {
   ChevronRight,
@@ -8,11 +8,11 @@ import {
   Phone,
   FileText,
 } from "lucide-react";
-import { getProductBySlug } from "@/lib/productData";
+import { useCatalogue } from "@/lib/useCatalogue";
 import LocalizedLink from "@/components/LocalizedLink";
 import { usePageSEO } from "@/lib/usePageSEO";
 import { useI18nContext } from "@/i18n";
-import { useQuoteRequestLink } from "@/lib/quoteRequestLink";
+import { productInquiryLink, productRequests, useProductWhatsAppLink, useQuoteRequestLink } from "@/lib/quoteRequestLink";
 import { CONTACT } from "@/content/site";
 import ResponsiveImage from "@/components/ResponsiveImage";
 
@@ -21,11 +21,14 @@ const CONTACT_EMAIL_BASE = `mailto:${CONTACT.email}?subject=`;
 export default function ProductDetail() {
   const { slug } = useParams<{ slug: string }>();
   const { t, locale } = useI18nContext();
-  const product = getProductBySlug(slug || "", locale);
+  const product = useCatalogue(locale).find(item => item.slug === slug);
   const contactQuoteFormLink = useQuoteRequestLink();
+  const whatsappLink = useProductWhatsAppLink();
   const [showStickyCta, setShowStickyCta] = useState(false);
+  const overview = useRef<HTMLElement>(null);
 
   usePageSEO({
+    product,
     path: product ? `/products/${product.slug}` : "/404",
     title: product
       ? `${product.name} | Lecprima`
@@ -34,11 +37,16 @@ export default function ProductDetail() {
   });
 
   useEffect(() => {
-    const onScroll = () => setShowStickyCta(window.scrollY > 400);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    // Observe the whole overview so jumping directly to a table also crosses
+    // the threshold, even if the user never scrolled through the buttons.
+    const target = overview.current;
+    if (!target || !window.IntersectionObserver) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setShowStickyCta(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0);
+    });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [slug]);
 
   if (!product) {
     return (
@@ -71,7 +79,7 @@ export default function ProductDetail() {
   return (
     <div className="product-detail-page">
       {/* Header */}
-      <section className="product-detail-header">
+      <section className="product-detail-header" ref={overview}>
         <div className="container">
           <nav
             className="breadcrumb"
@@ -162,17 +170,25 @@ export default function ProductDetail() {
               {/* Actions */}
               <div className="detail-actions">
                 <a href={contactQuoteFormLink} className="button-primary">
-                  <Mail className="w-4 h-4" />
-                  {t(
-                    "product_detail.request_docs_sample",
-                    "Request COA / TDS / Sample"
-                  )}
+                  {t("common.get_a_quote", "Get a Quote")}
                   <ArrowUpRight className="directional-arrow w-4 h-4" />
                 </a>
-                <LocalizedLink to="/products" className="text-link">
-                  <ArrowLeft className="directional-arrow w-4 h-4" />
-                  {t("product_detail.back_to_products", "Back to Products")}
-                </LocalizedLink>
+                <div className="request-options" role="group" aria-labelledby="request-options-title">
+                  <p id="request-options-title">
+                    {t("product_detail.request_docs_sample", "Request COA / TDS / Sample")}
+                  </p>
+                  <div className="request-choices">
+                    {productRequests(t("contact_page.sample_item")).map(([id, label]) => (
+                      <a key={id} href={productInquiryLink(contactQuoteFormLink, id)}>
+                        <bdi>{label}</bdi>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+                <a href={emailLink} className="text-link">
+                  <Mail className="w-4 h-4" />
+                  {t("homepage.email_inquiry", "Email Inquiry")}
+                </a>
               </div>
             </div>
           </div>
@@ -197,14 +213,14 @@ export default function ProductDetail() {
           {/* Static core content: keep specs visible in initial HTML */}
           <div className="space-y-12">
             <div id="product-specifications" className="specifications-panel">
-              <h2 className="display-heading text-3xl md:text-4xl text-earth-green mb-7">
+              <h2 id="specifications-title" className="display-heading text-3xl md:text-4xl text-earth-green mb-7">
                 {t(
                   "product_detail.specifications_title",
                   "Product Specifications"
                 )}
               </h2>
               <div className="max-w-full overflow-x-auto">
-                <table className="specifications-table">
+                <table className="specifications-table" aria-labelledby="specifications-title">
                   <tbody>
                     {product.specifications.map((spec, i) => (
                       <tr key={i}>
@@ -282,12 +298,12 @@ export default function ProductDetail() {
               {product.ctaText}
             </p>
             <div className="detail-sticky-actions">
-              <a href={emailLink} className="button-primary">
-                <Mail className="w-4 h-4" />
-                {t("homepage.email_inquiry", "Email Inquiry")}
+              <a href={contactQuoteFormLink} className="button-primary">
+                {t("common.get_a_quote", "Get a Quote")}
+                <ArrowUpRight className="directional-arrow w-4 h-4" />
               </a>
               <a
-                href={CONTACT.whatsapp}
+                href={whatsappLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="button-secondary"

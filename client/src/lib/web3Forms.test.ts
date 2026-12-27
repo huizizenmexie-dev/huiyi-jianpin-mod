@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  formDataToWeb3FormsPayload,
   getEmailInquirySubject,
   isValidEmail,
   QUOTE_REQUIRED_FIELDS,
@@ -9,6 +10,13 @@ import {
 } from "./web3Forms";
 
 describe("web3Forms helpers", () => {
+  it("keeps every selected technical document in a single field", () => {
+    const data = new FormData();
+    expect(formDataToWeb3FormsPayload(data)).not.toHaveProperty("documents");
+    for (const name of ["COA", "TDS", "SDS / MSDS"]) data.append("documents", name);
+    expect(formDataToWeb3FormsPayload(data).documents).toBe("COA, TDS, SDS / MSDS");
+  });
+
   it("validates email format", () => {
     expect(isValidEmail("buyer@example.com")).toBe(true);
     expect(isValidEmail("buyer.example.com")).toBe(false);

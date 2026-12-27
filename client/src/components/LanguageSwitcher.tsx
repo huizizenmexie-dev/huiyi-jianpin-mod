@@ -1,11 +1,5 @@
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Check, ChevronDown, Globe } from "lucide-react";
+import { ChevronDown, Globe } from "lucide-react";
+import { useRef, useState } from "react";
 import { useLocation } from "wouter";
 import {
   useI18nContext,
@@ -14,60 +8,88 @@ import {
   LOCALE_FLAGS,
   buildLocalizedPath,
   getPathWithoutLocale,
+  loadTranslations,
   type Locale,
 } from "@/i18n";
 
 export default function LanguageSwitcher() {
   const [location, setLocation] = useLocation();
-  const { locale: currentLocale, isRTL, t } = useI18nContext();
+  const { locale: currentLocale, t } = useI18nContext();
 
-  const currentName = LOCALE_NAMES[currentLocale];
+  const latestSelection = useRef(0);
+  const [pending, setPending] = useState<Locale | null>(null);
+  const [failed, setFailed] = useState(false);
+  const displayedLocale = pending ?? currentLocale;
 
-  const handleLanguageChange = (langCode: Locale) => {
-    if (langCode === currentLocale) return;
+  const handleLanguageChange = async (langCode: Locale) => {
+    // Keep native keyboard focus while chunks load. A later arrow key (even
+    // one that returns to the current language) supersedes this request.
+    const selection = ++latestSelection.current;
+    setFailed(false);
+    if (langCode === currentLocale) {
+      setPending(null);
+      return;
+    }
+    const initialUrl = window.location.href;
+    const stillCurrent = () =>
+      latestSelection.current === selection &&
+      window.location.href === initialUrl;
     const pathWithoutLocale = getPathWithoutLocale(location);
     const path = buildLocalizedPath(langCode, pathWithoutLocale);
-    setLocation(path + window.location.search + window.location.hash);
+    setPending(langCode);
+    try {
+      await Promise.all([
+        loadTranslations(langCode),
+        /^\/products(?:\/|$)/.test(pathWithoutLocale) &&
+          import("@/lib/useCatalogue").then(({ loadCatalogue }) =>
+            loadCatalogue(langCode)
+          ),
+      ]);
+      if (stillCurrent()) {
+        setLocation(path + window.location.search + window.location.hash);
+      }
+    } catch {
+      // Keep the current page and any in-progress form intact on failure.
+      if (stillCurrent()) setFailed(true);
+    } finally {
+      if (latestSelection.current === selection) setPending(null);
+    }
   };
 
   return (
-    <DropdownMenu dir={isRTL ? "rtl" : "ltr"}>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="language-trigger"
-          aria-label={`${t("common.language", "Language")}: ${currentName}`}
-          title={currentName}
-        >
-          <Globe className="h-4 w-4" aria-hidden="true" />
-          <span>
-            {currentLocale === "zh-CN"
-              ? "中文"
-              : currentLocale === "ar"
-                ? "العربية"
-                : currentLocale.split("-")[0].toUpperCase()}
-          </span>
-          <ChevronDown className="h-3 w-3" aria-hidden="true" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-48 p-2">
+    <label
+      className="language-trigger"
+      title={LOCALE_NAMES[displayedLocale]}
+      aria-busy={!!pending}
+    >
+      <Globe className="h-4 w-4" aria-hidden="true" />
+      <span lang={displayedLocale} aria-hidden="true">
+        {displayedLocale === "zh-CN"
+          ? "中文"
+          : displayedLocale === "ar"
+            ? "العربية"
+            : displayedLocale.split("-")[0].toUpperCase()}
+      </span>
+      <ChevronDown className="h-3 w-3" aria-hidden="true" />
+      <select
+        aria-label={t("common.language", "Language")}
+        value={displayedLocale}
+        onBlur={() => setFailed(false)}
+        onChange={event =>
+          handleLanguageChange(event.currentTarget.value as Locale)
+        }
+      >
         {LOCALES.map(lang => (
-          <DropdownMenuItem
-            key={lang}
-            onClick={() => handleLanguageChange(lang)}
-            className={`min-h-10 gap-3 ${currentLocale === lang ? "bg-accent font-semibold" : ""}`}
-            lang={lang}
-            aria-current={currentLocale === lang ? "true" : undefined}
-          >
-            <span aria-hidden="true">{LOCALE_FLAGS[lang]}</span>
-            {LOCALE_NAMES[lang]}
-            {currentLocale === lang && (
-              <Check className="ms-auto h-4 w-4" aria-hidden="true" />
-            )}
-          </DropdownMenuItem>
+          <option key={lang} lang={lang} dir="auto" value={lang}>
+            {LOCALE_FLAGS[lang]} {LOCALE_NAMES[lang]}
+          </option>
         ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </select>
+      {failed && (
+        <span className="language-error" role="alert">
+          {t("common.language_error")}
+        </span>
+      )}
+    </label>
   );
 }

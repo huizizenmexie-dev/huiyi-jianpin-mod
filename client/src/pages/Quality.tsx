@@ -141,17 +141,17 @@ export default function Quality() {
           <FadeIn delay={100}>
             <div className="max-w-3xl mx-auto bg-white rounded-xl overflow-hidden shadow-sm border border-border">
               <div className="bg-earth-green px-6 py-3">
-                <h3 className="text-white font-heading font-semibold text-sm">
+                <h3 id="quality-parameters" className="text-white font-heading font-semibold text-sm">
                   {t("quality_page.monitored_parameters", "Monitored Parameters")}
                 </h3>
               </div>
-              <table className="w-full">
+              <table className="w-full" aria-labelledby="quality-parameters">
                 <thead>
                   <tr className="border-b border-border">
-                    <th className="px-6 py-3 text-left text-sm font-heading font-semibold text-deep-brown">
+                    <th scope="col" className="px-3 sm:px-6 py-3 text-start text-sm font-heading font-semibold text-deep-brown">
                       {t("quality_page.parameter", "Parameter")}
                     </th>
-                    <th className="px-6 py-3 text-left text-sm font-heading font-semibold text-deep-brown">
+                    <th scope="col" className="px-3 sm:px-6 py-3 text-start text-sm font-heading font-semibold text-deep-brown">
                       {t("quality_page.testing_method", "Testing Method")}
                     </th>
                   </tr>
@@ -162,10 +162,10 @@ export default function Quality() {
                       key={item.param}
                       className={`${i % 2 === 0 ? "bg-light-green/30" : "bg-white"}`}
                     >
-                      <td className="px-6 py-3 text-sm text-deep-brown font-medium">
+                      <th scope="row" className="px-3 sm:px-6 py-3 text-start text-sm text-deep-brown font-medium">
                         {t(`quality_page.qc_params.${i}.param`, item.param)}
-                      </td>
-                      <td className="px-6 py-3 text-sm font-mono text-medium-gray">
+                      </th>
+                      <td className="px-3 sm:px-6 py-3 text-sm font-mono text-medium-gray">
                         {t(`quality_page.qc_params.${i}.method`, item.method)}
                       </td>
                     </tr>
@@ -203,13 +203,13 @@ export default function Quality() {
                       </div>
                     )}
                     <div className="w-14 h-14 rounded-full bg-harvest-gold/15 border-2 border-harvest-gold flex items-center justify-center mb-3">
-                      <span className="font-heading font-bold text-harvest-gold text-lg">
+                      <span className="font-heading font-bold text-harvest-gold-dark text-lg">
                         {step.step}
                       </span>
                     </div>
-                    <h4 className="font-heading font-semibold text-deep-brown text-sm mb-1">
+                    <h3 className="font-heading font-semibold text-deep-brown text-sm mb-1">
                       {t(`quality_page.traceability.${i}.title`, step.title)}
-                    </h4>
+                    </h3>
                     <p className="text-medium-gray text-xs leading-relaxed">
                       {t(`quality_page.traceability.${i}.desc`, step.desc)}
                     </p>
@@ -253,9 +253,9 @@ export default function Quality() {
                     >
                       <FileText className="w-5 h-5 text-earth-green shrink-0 mt-0.5" />
                       <div className="flex-1">
-                        <h4 className="font-heading font-semibold text-deep-brown text-sm group-hover:text-earth-green">
+                        <h3 className="font-heading font-semibold text-deep-brown text-sm group-hover:text-earth-green">
                           {getQualityDocumentName(doc.id, t)}
-                        </h4>
+                        </h3>
                         <p className="text-medium-gray text-xs mt-1">
                           {"url" in doc ? t("quality_page.view_standard", "View the standard record") : requestLabel}
                         </p>
@@ -267,7 +267,7 @@ export default function Quality() {
                         href={doc.reference.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mx-5 mb-4 w-fit rounded-sm text-sm text-earth-green underline underline-offset-2 hover:text-deep-brown"
+                        className="mx-5 mb-2 inline-flex min-h-11 w-fit items-center rounded-sm text-sm text-earth-green underline underline-offset-2 hover:text-deep-brown"
                       >
                         {t(doc.reference.key, doc.reference.label)}
                       </a>
