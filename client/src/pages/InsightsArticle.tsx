@@ -1,9 +1,7 @@
-import { use } from "react";
 import { Link, useParams } from "wouter";
 import { ArrowRight, ChevronRight, Mail } from "lucide-react";
 import { getInsightBySlug, getInsightContent, insightPath } from "@/content/insights-index";
 import { getInsightSections, references } from "@/content/insights";
-import { loadBook } from "@/content/insights/loadBook";
 import { articleLabels } from "@/content/insights/article-labels";
 import { applications } from "@/content/insights/applications";
 import { getComparisonRows } from "@/content/insights/comparison";
@@ -40,11 +38,7 @@ export default function InsightsArticle() {
     );
   }
 
-  // The Node prerenderer has no Vite environment and needs synchronous content.
-  // Only the browser suspends, within the route's existing Suspense boundary.
-  const sections = import.meta.env?.SSR === false
-    ? use(loadBook(locale))[article.slug]
-    : getInsightSections(article.slug, locale);
+  const sections = getInsightSections(article.slug, locale);
   const labels = articleLabels[locale];
   const mailSubject = `${t("common.get_a_quote", "Get a Quote")} — ${content.title}`;
   const mailFields = ["company", "product", "application", "quantity", "port", "requirements"];

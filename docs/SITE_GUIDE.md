@@ -128,15 +128,7 @@ pnpm test
 pnpm build
 pnpm validate-seo
 pnpm verify-static
-pnpm run scan:web
-pnpm run verify-browser
 ```
-
-The Modern Web Guidance scan reports potential legacy patterns for review. The browser check starts a local preview of the latest build. It uses installed Chrome by default. For a machine without Chrome, run `pnpm exec playwright-core install --only-shell chromium` and set `USE_BUNDLED_CHROMIUM=1` for the check.
-
-The browser check covers nine page types in every language. It checks mobile accessibility with axe, horizontal overflow, directory links, keyboard navigation, language switching and both contact forms. Outbound requests are blocked and form responses are simulated. The gzip script budgets in `scripts/verify-browser.ts` apply to first visits to the homepage, catalogue, product detail and contact pages. Review the cause of any increase before changing a budget.
-
-Vite generates a separate product catalogue for each language from `client/src/lib/productData.ts`. Keep the source data there. The static renderer reads Vite's build manifest to preload only the current page and its localized data.
 
 ## Development Checkpoint
 

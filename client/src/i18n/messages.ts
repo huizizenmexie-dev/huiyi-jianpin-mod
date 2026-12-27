@@ -81,8 +81,10 @@ export function setCachedMessages(
 
 export function getCachedMessages(locale: Locale): TranslationData | undefined {
   const resolvedLocale = safeLocale(locale);
-  if (MESSAGE_CACHE[resolvedLocale]) return MESSAGE_CACHE[resolvedLocale];
-  const cached = globalInitialMessages(resolvedLocale) || browserInitialMessages(resolvedLocale);
+  const cached =
+    MESSAGE_CACHE[resolvedLocale] ||
+    globalInitialMessages(resolvedLocale) ||
+    browserInitialMessages(resolvedLocale);
 
   if (cached) {
     setCachedMessages(resolvedLocale, cached);

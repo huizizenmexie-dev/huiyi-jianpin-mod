@@ -36,9 +36,6 @@ describe("ProductDetail contact CTAs", () => {
         `href="${base}es/contact/?product=${slug}#quoteForm"`
       );
       expect(markup).toContain("Solicitar COA / TDS / Muestra");
-      for (const id of ["coa", "tds", "sds", "sample"]) {
-        expect(markup).toContain(`href="${base}es/contact/?product=${slug}&amp;request=${id}#inquiryForm"`);
-      }
     }
   );
 

@@ -6,8 +6,6 @@
     "foodApplications": "Sliced bread, pieces of chocolate and a bowl of biscuits"
   },
   "common": {
-    "language_error": "Couldn’t switch languages. Please try again.",
-    "skip_to_content": "Skip to main content",
     "open_menu": "Open menu",
     "close_menu": "Close menu",
     "language": "Language",
@@ -447,11 +445,6 @@
     "read_guide": "Read guide"
   },
   "contact_page": {
-    "documents": "Documents to request (optional)",
-    "request_template": "I’m interested in {product}. Could you help me with my request for {request}?",
-    "retained": "Your entries are still here. Try again or email us.",
-    "retry": "Try again",
-    "sample_item": "Sample",
     "seo_title": "Request Technical Data, Samples or Quote | Lecprima",
     "seo_description": "Contact Lecprima with your application, target specification, documentation needs, sample request, quantity range and destination details.",
     "seo_keywords": "lecithin technical data request, phospholipid quote request, COA TDS lecithin, lecithin sample request, Lecprima contact",

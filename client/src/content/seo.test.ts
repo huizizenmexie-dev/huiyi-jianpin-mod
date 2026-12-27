@@ -174,35 +174,10 @@ describe("route SEO resolver", () => {
       href: "https://example.com/site-preview/en/insights/",
     });
     expect(seo.og.type).toBe("website");
-    expect(schemas["ld-webpage"]["@type"]).toBe("CollectionPage");
+    expect(schemas["ld-webpage"]["@type"]).toBe("WebPage");
     expect(schemas["ld-breadcrumb"].itemListElement.at(-1).item).toBe(
       "https://example.com/site-preview/en/insights/"
     );
-  });
-
-  it.each(LOCALES)("links %s listing entries to their localized detail entities", locale => {
-    for (const routePath of ["/products", "/insights"]) {
-      const seo = resolveRouteSEO({ locale, routePath, urls });
-      const schemas = Object.fromEntries(seo.jsonLd.map(entry => [entry.id, entry.data])) as Record<string, any>;
-      const list = schemas["ld-items"];
-      expect(schemas["ld-webpage"].mainEntity["@id"]).toBe(list["@id"]);
-      expect(list["@type"]).toBe("ItemList");
-      expect(list.itemListElement).toHaveLength(list.numberOfItems);
-      const paths = allRoutes().filter(route =>
-        route.locale === locale && route.routePath.startsWith(routePath + "/") && isRouteIndexable(locale, route.routePath)
-      );
-      const links = paths.map(route => urls.canonicalUrl(locale, route.routePath));
-      expect(new Set(list.itemListElement.map((item: { url: string }) => item.url))).toEqual(new Set(links));
-      for (const [index, entry] of list.itemListElement.entries()) {
-        expect(entry.position).toBe(index + 1);
-        const detail = resolveRouteSEO({ locale, routePath: paths[links.indexOf(entry.url)].routePath, urls });
-        const entity = detail.jsonLd.find(node => node.id === "ld-article" || node.id === "ld-product")?.data;
-        expect(entity).toMatchObject({
-          "@id": entry.item["@id"],
-          [routePath === "/products" ? "name" : "headline"]: entry.name,
-        });
-      }
-    }
   });
 
   it("keeps health article schema limited to ordinary Article data", () => {

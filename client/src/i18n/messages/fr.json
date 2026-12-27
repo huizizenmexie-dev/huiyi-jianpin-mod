@@ -6,8 +6,6 @@
     "foodApplications": "Pain tranché, morceaux de chocolat et bol de biscuits"
   },
   "common": {
-    "language_error": "Impossible de changer de langue. Veuillez réessayer.",
-    "skip_to_content": "Aller au contenu principal",
     "open_menu": "Ouvrir le menu",
     "close_menu": "Fermer le menu",
     "language": "Langue",
@@ -167,11 +165,6 @@
     "whatsapp_contact": "Contact WhatsApp"
   },
   "contact_page": {
-    "documents": "Documents souhaités (facultatif)",
-    "request_template": "Le produit « {product} » m’intéresse. Pourriez-vous donner suite à ma demande de {request} ?",
-    "retained": "Vos informations sont conservées dans le formulaire. Réessayez ou écrivez-nous.",
-    "retry": "Réessayer",
-    "sample_item": "Échantillon",
     "seo_title": "Contact Lecprima | Demande d'Approvisionnement Stable en Lécithine de Soja",
     "seo_description": "Contactez Lecprima pour les demandes de devis de lécithine de soja, phospholipides, protéine de soja et fibres, documentation, échantillons et support d'approvisionnement mondial stable.",
     "seo_keywords": "contact fournisseur lécithine de soja, demande devis phospholipides, demande approvisionnement stable ingrédients, contact Lecprima",

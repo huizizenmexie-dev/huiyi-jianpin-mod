@@ -49,17 +49,6 @@ jobs:
       - name: Validate static pages
         run: pnpm verify-static
 
-      - name: Review web platform compatibility
-        run: pnpm run scan:web
-
-      - name: Validate the built site in Chrome
-        run: |
-          if ! command -v google-chrome >/dev/null; then
-            pnpm exec playwright-core install --with-deps --only-shell chromium
-            export USE_BUNDLED_CHROMIUM=1
-          fi
-          pnpm run verify-browser
-
       - name: Configure Pages
         uses: actions/configure-pages@v5
 

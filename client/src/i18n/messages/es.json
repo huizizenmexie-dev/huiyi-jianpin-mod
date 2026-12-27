@@ -6,8 +6,6 @@
     "foodApplications": "Pan en rebanadas, trozos de chocolate y un cuenco de galletas"
   },
   "common": {
-    "language_error": "No se pudo cambiar el idioma. Inténtelo de nuevo.",
-    "skip_to_content": "Saltar al contenido principal",
     "open_menu": "Abrir menú",
     "close_menu": "Cerrar menú",
     "language": "Idioma",
@@ -167,11 +165,6 @@
     "whatsapp_contact": "Contacto WhatsApp"
   },
   "contact_page": {
-    "documents": "Documentos solicitados (opcional)",
-    "request_template": "Me interesa {product}. ¿Podrían ayudarme con mi solicitud de {request}?",
-    "retained": "Sus datos siguen en el formulario. Inténtelo de nuevo o escríbanos por correo.",
-    "retry": "Reintentar",
-    "sample_item": "Muestra",
     "seo_title": "Contacto Lecprima | Consulta de Suministro Estable de Lecitina de Soja",
     "seo_description": "Contacte a Lecprima para solicitudes de cotización de lecitina de soja, fosfolípidos, proteína de soja y fibra, documentación, muestras y soporte de suministro global estable.",
     "seo_keywords": "contacto proveedor lecitina de soja, solicitud cotización fosfolípidos, consulta suministro estable ingredientes, contacto Lecprima",

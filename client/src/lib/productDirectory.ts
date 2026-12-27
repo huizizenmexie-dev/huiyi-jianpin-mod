@@ -1,16 +1,8 @@
 import { PRODUCT_IMAGES } from "../content/media";
+import { PRODUCT_DESCRIPTIONS } from "../content/product-copy/descriptions";
 import { PRODUCT_FORMS, type ProductForm } from "../content/product-copy/forms";
-import { PRODUCT_SLUGS, type ProductSlug } from "../content/productSlugs";
+import { PRODUCT_SLUGS, type ProductSlug } from "../content/routes";
 import { DEFAULT_LOCALE, type Locale } from "../i18n/config";
-
-export const filterCategories = [
-  "All",
-  "Liquid",
-  "Powder",
-  "High-Purity",
-  "Allergen-Free",
-  "Protein/Fiber",
-];
 
 export interface ProductSummary {
   id: number;
@@ -197,13 +189,9 @@ const directory: Record<ProductSlug, DirectoryEntry> = {
   },
 };
 
-function byProductId(a: ProductSlug, b: ProductSlug) {
-  return directory[a].id - directory[b].id;
-}
-
-const catalogueOrder = typeof PRODUCT_SLUGS.toSorted === "function"
-  ? PRODUCT_SLUGS.toSorted(byProductId)
-  : Array.from(PRODUCT_SLUGS).sort(byProductId);
+const catalogueOrder = [...PRODUCT_SLUGS].sort(
+  (a, b) => directory[a].id - directory[b].id
+);
 
 function summary(slug: ProductSlug, locale: Locale): ProductSummary {
   const { id, names, shortNames, form } = directory[slug];
@@ -242,4 +230,9 @@ export function getProductListingNames(
 
 export const productListingNames = getProductListingNames();
 
-export { getProductMetaDescription } from "../content/product-copy/descriptions";
+export function getProductMetaDescription(
+  product: Pick<ProductSummary, "slug">,
+  locale: Locale
+): string {
+  return PRODUCT_DESCRIPTIONS[product.slug][locale];
+}

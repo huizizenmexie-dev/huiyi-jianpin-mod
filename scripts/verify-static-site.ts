@@ -228,24 +228,10 @@ async function validate() {
     idsByPath.set(publicPath, new Set(nodes.flatMap(el => attribute(el, "id") ?? [])));
     linksByPath.set(publicPath, nodes.filter(el => el.tagName === "a").flatMap(el => attribute(el, "href") ?? []));
     check(main.length === 1, `${routeLabel} has one main landmark`);
-    const firstLink = nodes.find(el => el.tagName === "a");
-    check(
-      Boolean(firstLink && attribute(firstLink, "href") === "#main-content" &&
-        main[0] && attribute(main[0], "id") === "main-content" && attribute(main[0], "tabindex") === "-1"),
-      `${routeLabel} starts with a skip link to the focusable main landmark`
-    );
     check(hasHeadDescription(nodes), `${routeLabel} has one non-empty static meta description`);
     check(headings.length === 1 && main.length === 1 && visibleWithin(headings[0], main[0]), `${routeLabel} has a visible static H1 inside main`);
     check(!nodes.some(el => attribute(el, "id")?.startsWith("S:") && attribute(el, "hidden") !== undefined), `${routeLabel} ships resolved content`);
-    const images = nodes.filter(el => el.tagName === "img");
-    check(images.every(el => attribute(el, "alt") !== undefined), `${routeLabel} supplies alt for every image`);
-    if (images.length) {
-      check(
-        attribute(images[0], "loading") === "eager" && attribute(images[0], "fetchpriority") === "high" &&
-          images.slice(1).every(image => attribute(image, "fetchpriority") !== "high"),
-        `${routeLabel} prioritizes its lead image without competing high-priority images`
-      );
-    }
+    check(nodes.filter(el => el.tagName === "img").every(el => attribute(el, "alt") !== undefined), `${routeLabel} supplies alt for every image`);
     const banner = bannerImages[route.routePath];
     if (banner) {
       const image = nodes.find(el => el.tagName === "img" && attribute(el, "src") === buildPublicAssetPath(banner));

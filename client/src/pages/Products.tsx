@@ -6,8 +6,7 @@ import {
   ArrowUpRight,
   SlidersHorizontal,
 } from "lucide-react";
-import { filterCategories } from "@/lib/productDirectory";
-import { useCatalogue } from "@/lib/useCatalogue";
+import { getProducts, filterCategories } from "@/lib/productData";
 import { usePageSEO } from "@/lib/usePageSEO";
 import {
   useI18nContext,
@@ -26,19 +25,10 @@ const filterLabelKeys: Record<string, string> = {
   "Protein/Fiber": "products_page.filters.protein_fiber",
 };
 
-function prepareProductDetail() {
-  const { connection } = navigator as Navigator & {
-    connection?: { saveData?: boolean; effectiveType?: string };
-  };
-  if (connection?.saveData || connection?.effectiveType?.includes("2g")) return;
-  // The current catalogue already contains the specs. Only warm the UI.
-  void import("./ProductDetail").catch(() => {});
-}
-
 export default function Products() {
   const [activeFilter, setActiveFilter] = useState("All");
   const { t, locale } = useI18nContext();
-  const products = useCatalogue(locale);
+  const products = getProducts(locale);
 
   usePageSEO({ path: "/products" });
 
@@ -94,7 +84,6 @@ export default function Products() {
                   "Lecithin and phospholipid ingredients"
                 )}
                 loading="eager"
-                fetchPriority="high"
                 decoding="async"
               />
             </div>
@@ -162,12 +151,6 @@ export default function Products() {
                 key={product.id}
                 href={buildLocalizedPath(locale, `/products/${product.slug}`)}
                 className="product-card"
-                aria-labelledby={`product-${product.id}-name product-${product.id}-action`}
-                aria-describedby={`product-${product.id}-specs`}
-                onFocus={prepareProductDetail}
-                onPointerEnter={event => {
-                  if (event.pointerType === "mouse") prepareProductDetail();
-                }}
               >
                 <div className="product-card-image">
                   <ResponsiveImage
@@ -182,11 +165,9 @@ export default function Products() {
                   <span className="product-form-tag">{product.form}</span>
                 </div>
                 <div className="product-card-content">
-                  <h2 id={`product-${product.id}-name`}>{product.name}</h2>
+                  <h2>{product.name}</h2>
                   <p className="product-card-subtitle">{product.subtitle}</p>
-                  <p id={`product-${product.id}-specs`} className="product-card-specs">
-                    {product.listingSpecs}
-                  </p>
+                  <p className="product-card-specs">{product.listingSpecs}</p>
                   {product.applications[0] && (
                     <p className="product-card-fit">
                       <span>
@@ -196,7 +177,7 @@ export default function Products() {
                     </p>
                   )}
                   <div className="product-card-link">
-                    <span id={`product-${product.id}-action`}>{t("common.view_details", "View Details")}</span>
+                    <span>{t("common.view_details", "View Details")}</span>
                     <ArrowRight
                       size={18}
                       className="directional-arrow"

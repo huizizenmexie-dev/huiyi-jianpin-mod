@@ -1,6 +1,4 @@
 import type { ProductDescriptions } from "./types";
-import type { Locale } from "../../i18n/config";
-import type { ProductSlug } from "../productSlugs";
 
 export const PRODUCT_DESCRIPTIONS = {
   "soy-lecithin-liquid": {
@@ -114,10 +112,3 @@ export const PRODUCT_DESCRIPTIONS = {
     ru: "Изучите гранулы соевого лецитина для пищевых, кормовых рецептур и добавок. Сравните справочные значения фосфолипидов, влаги, кислотного и перекисного чисел.",
   },
 } satisfies ProductDescriptions;
-
-export function getProductMetaDescription(
-  product: { slug: ProductSlug },
-  locale: Locale
-): string {
-  return PRODUCT_DESCRIPTIONS[product.slug][locale];
-}

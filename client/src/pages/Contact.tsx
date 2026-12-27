@@ -4,13 +4,12 @@ import ResponsiveImage from "@/components/ResponsiveImage";
  * DESIGN: Agricultural Documentary - Cinematic Storytelling
  * Contact page: Contact details plus Web3Forms quote and inquiry forms
  */
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { Link } from "wouter";
 import { useLocationProperty } from "wouter/use-browser-location";
 import { ArrowRight, ChevronRight, Clock, Mail, MapPin, Phone, Send } from "lucide-react";
 import {
   formDataToWeb3FormsPayload,
-  isValidEmail,
   QUOTE_REQUIRED_FIELDS,
   submitWeb3FormsPayload,
   validateQuoteRequest,
@@ -23,14 +22,13 @@ import { usePageSEO } from "@/lib/usePageSEO";
 import { useI18nContext, buildLocalizedPath } from "@/i18n";
 import { CONTACT, SITE_BRAND_STATEMENT } from "@/content/site";
 import { getQualityDocumentName } from "@/content/qualityDocuments";
-import { getProductDirectory, getProductSummaryBySlug } from "@/lib/productDirectory";
-import { productDocuments, productRequests, useProductWhatsAppLink } from "@/lib/quoteRequestLink";
+import { getProductSummaryBySlug } from "@/lib/productDirectory";
 
 const SPLIT_IMG = SITE_IMAGES.company;
 const WEB3FORMS_ACTION = "https://api.web3forms.com/submit";
 
 const inputClass =
-  "w-full min-h-12 rounded-md border border-[#788677] bg-white px-4 py-3 text-base text-deep-brown shadow-sm transition-colors placeholder:text-medium-gray focus:border-earth-green focus:ring-2 focus:ring-earth-green/20 user-invalid:border-destructive disabled:opacity-60";
+  "w-full rounded-md border border-border bg-white px-4 py-3 text-sm text-deep-brown shadow-sm transition-colors placeholder:text-medium-gray/70 focus:border-earth-green focus:outline-none focus:ring-2 focus:ring-earth-green/20 disabled:opacity-60";
 const labelClass = "text-sm font-heading font-semibold text-deep-brown";
 const statusBaseClass = "form-status min-h-5 text-sm font-medium transition-colors";
 
@@ -92,7 +90,6 @@ function HiddenWeb3Fields({ formType, subject, locale, pageUrl, params }: Hidden
 }
 
 export default function Contact() {
-  const whatsappLink = useProductWhatsAppLink();
   const { t, locale } = useI18nContext();
   const [submittingForm, setSubmittingForm] = useState<ContactFormId | null>(null);
   const [statuses, setStatuses] = useState<Record<ContactFormId, Web3FormsStatus>>({
@@ -109,27 +106,24 @@ export default function Contact() {
   const product = useEditableSuggestion(sourceProduct?.slug || "", sourceProduct?.name || "");
   const documentId = params.get("document") || "";
   const documentName = getQualityDocumentName(documentId, t);
-  const request = sourceProduct && productRequests(t("contact_page.sample_item"))
-    .find(([id]) => id === params.get("request"));
-  const requestId = request ? `${sourceProduct?.slug}/${request[0]}` : documentId;
-  const requestSubject = request && sourceProduct
-    ? `${request[1]} — ${sourceProduct.name}`
-    : documentName || "";
-  const requestMessage = request && sourceProduct
-    ? t("contact_page.request_template")
-        .replace("{product}", sourceProduct.name)
-        .replace("{request}", request[1])
-    : "";
-  const subject = useEditableSuggestion(requestId, requestSubject);
-  const message = useEditableSuggestion(requestId, requestMessage);
+  const subject = useEditableSuggestion(documentId, documentName || "");
 
   usePageSEO({ path: "/contact" });
 
-  const clearStatus = (formId: ContactFormId) => {
-    if (statuses[formId].type !== "idle") {
-      setStatuses(current => ({ ...current, [formId]: { type: "idle", message: "" } }));
-    }
-  };
+  useEffect(() => {
+    const timers = Object.entries(statuses)
+      .filter(([, status]) => status.message)
+      .map(([formId]) =>
+        window.setTimeout(() => {
+          setStatuses((current) => ({
+            ...current,
+            [formId]: { type: "idle", message: "" },
+          }));
+        }, 5000)
+      );
+
+    return () => timers.forEach(window.clearTimeout);
+  }, [statuses]);
 
   const handleSubmit = async (
     event: FormEvent<HTMLFormElement>,
@@ -137,7 +131,6 @@ export default function Contact() {
     requiredFields: string[]
   ) => {
     event.preventDefault();
-    if (submittingForm) return;
     const form = event.currentTarget;
     const formData = new FormData(form);
     const payload = formDataToWeb3FormsPayload(formData);
@@ -151,18 +144,6 @@ export default function Contact() {
         ...current,
         [formId]: { type: "error", message: "contact_page.form.error_required" },
       }));
-      // Native validation already checked required fields and the email type.
-      // Point out whitespace-only values and addresses missing a domain suffix.
-      for (const name of requiredFields) {
-        const field = form.elements.namedItem(name);
-        if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) continue;
-        if (!field.value.trim() || (name === "email" && !isValidEmail(field.value))) {
-          field.setCustomValidity(t("contact_page.form.error_required"));
-          field.reportValidity();
-          field.addEventListener("input", () => field.setCustomValidity(""), { once: true });
-          break;
-        }
-      }
       return;
     }
 
@@ -177,7 +158,6 @@ export default function Contact() {
       } else {
         setInquiryName("");
         subject.reset();
-        message.reset();
       }
       setStatuses((current) => ({
         ...current,
@@ -197,18 +177,6 @@ export default function Contact() {
     `${statusBaseClass} ${status.type === "success" ? "text-earth-green" : ""} ${
       status.type === "error" ? "text-destructive" : ""
     }`;
-
-  const feedback = (status: Web3FormsStatus) => (
-    <p className={statusClass(status)} role="status" aria-atomic="true">
-      {status.message && t(status.message)}
-      {status.message === "contact_page.form.error" && (
-        <span className="block">
-          {t("contact_page.retained")}{" "}
-          <a className="underline" dir="ltr" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
-        </span>
-      )}
-    </p>
-  );
 
   const emailInquirySubject = `New Email Inquiry from ${inquiryName.trim() || "Website Visitor"}`;
 
@@ -251,11 +219,7 @@ export default function Contact() {
                 <p className="max-w-md text-sm leading-relaxed text-white/85">
                   {t("contact_page.hero_description", "Tell us your application problem, target specification, documentation needs, sample request, quantity range and destination details. Our team will route the discussion to the right product system.")}
                 </p>
-                <div className="contact-shortcuts">
-                  <a href="#quoteForm">{t("common.get_a_quote", "Get a Quote")}</a>
-                  <a href="#inquiryForm">{t("contact_page.email_inquiry", "Email Inquiry")}</a>
-                </div>
-                <div className="mt-6 space-y-4 rounded-xl border border-white/15 bg-white/90 p-5 backdrop-blur-sm">
+                <div className="mt-8 space-y-4 rounded-xl border border-white/15 bg-white/90 p-5 backdrop-blur-sm">
                   <h2 className="font-heading text-lg font-semibold text-deep-brown">
                     {t("contact_page.company_name", "Harbin Huiyi Jianpin Import & Export Trade Co., Ltd.")}
                   </h2>
@@ -280,7 +244,7 @@ export default function Contact() {
                     </ContactDetail>
                   </div>
                   <a
-                    href={whatsappLink}
+                    href={CONTACT.whatsapp}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-md border border-earth-green px-4 py-2.5 text-sm font-medium text-earth-green transition-colors hover:bg-earth-green hover:text-white"
@@ -295,11 +259,9 @@ export default function Contact() {
             <div className="space-y-6 bg-white p-5 sm:p-8 lg:p-10">
               <form
                 id="quoteForm"
-                aria-labelledby="quote-heading"
-                aria-busy={submittingForm === "quoteForm"}
-                onInput={() => clearStatus("quoteForm")}
                 action={WEB3FORMS_ACTION}
                 method="POST"
+                noValidate={Boolean(pageUrl)}
                 onSubmit={(event) => handleSubmit(event, "quoteForm", [...QUOTE_REQUIRED_FIELDS])}
                 className="rounded-xl border border-border bg-warm-ivory p-5 shadow-sm sm:p-6"
               >
@@ -311,12 +273,12 @@ export default function Contact() {
                     <p className="mb-2 text-sm font-heading font-semibold uppercase tracking-widest text-harvest-gold">
                       {t("contact_page.quote_request_label", "Quote Request")}
                     </p>
-                    <h2 id="quote-heading" className="font-heading text-2xl font-bold text-deep-brown">{t("contact_page.get_a_quote", "Get a Quote")}</h2>
+                    <h2 className="font-heading text-2xl font-bold text-deep-brown">{t("contact_page.get_a_quote", "Get a Quote")}</h2>
                   </div>
                   <ArrowRight className="directional-arrow mt-2 h-5 w-5 text-earth-green" aria-hidden="true" />
                 </div>
 
-                <fieldset disabled={submittingForm === "quoteForm"} className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <label className="space-y-2">
                     <span className={labelClass}>{t("contact_page.form.company", "Company Name")} *</span>
                     <input className={inputClass} name="company" required autoComplete="organization" />
@@ -331,7 +293,7 @@ export default function Contact() {
                   </label>
                   <label className="space-y-2">
                     <span className={labelClass}>{t("contact_page.form.phone", "Phone / WhatsApp")}</span>
-                    <input className={inputClass} name="phoneOrWhatsapp" type="tel" autoComplete="tel" />
+                    <input className={inputClass} name="phoneOrWhatsapp" autoComplete="tel" />
                   </label>
                   <label className="space-y-2">
                     <span className={labelClass}>{t("contact_page.form.country", "Country / Region")} *</span>
@@ -339,10 +301,7 @@ export default function Contact() {
                   </label>
                   <label className="space-y-2">
                     <span className={labelClass}>{t("contact_page.form.product", "Interested Product")} *</span>
-                    <input className={inputClass} name="product" list="product-options" required value={product.value} onChange={event => product.change(event.target.value)} placeholder={t("contact_page.form.product_placeholder", "Soy lecithin, PC, PS...")} />
-                    <datalist id="product-options">
-                      {getProductDirectory(locale).map(item => <option key={item.slug} value={item.name} />)}
-                    </datalist>
+                    <input className={inputClass} name="product" required value={product.value} onChange={event => product.change(event.target.value)} placeholder={t("contact_page.form.product_placeholder", "Soy lecithin, PC, PS...")} />
                   </label>
                   <label className="space-y-2">
                     <span className={labelClass}>{t("contact_page.form.application", "Application / Industry")} *</span>
@@ -364,17 +323,6 @@ export default function Contact() {
                       <option value="no">{t("contact_page.form.sample_no", "No, not now")}</option>
                     </select>
                   </label>
-                  <fieldset className="min-w-0 sm:col-span-2">
-                    <legend className={labelClass}>{t("contact_page.documents")}</legend>
-                    <div className="request-choices mt-2">
-                      {Object.values(productDocuments).map(item => (
-                        <label key={item}>
-                          <input type="checkbox" name="documents" value={item} />
-                          <bdi>{item}</bdi>
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
                   <label className="space-y-2 sm:col-span-2">
                     <span className={labelClass}>{t("contact_page.form.requirements", "Message")}</span>
                     <textarea
@@ -383,53 +331,41 @@ export default function Contact() {
                       placeholder={t("contact_page.form.requirements_placeholder", "Tell us more about your requirements...")}
                     />
                   </label>
-                </fieldset>
+                </div>
 
-                <div className="form-footer">
-                  {feedback(statuses.quoteForm)}
+                <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className={statusClass(statuses.quoteForm)} role="status">{statuses.quoteForm.message && t(statuses.quoteForm.message)}</p>
                   <button
                     type="submit"
-                    disabled={!!submittingForm}
+                    disabled={submittingForm === "quoteForm"}
                     className="inline-flex items-center justify-center gap-2 rounded-md bg-earth-green px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-earth-green-dark disabled:cursor-not-allowed disabled:opacity-70"
                   >
-                    {submittingForm === "quoteForm"
-                      ? t("contact_page.form.sending", "Sending...")
-                      : statuses.quoteForm.message === "contact_page.form.error"
-                        ? t("contact_page.retry")
-                        : t("contact_page.form.submit_quote", "Submit Quote Request")}
+                    {submittingForm === "quoteForm" ? t("contact_page.form.sending", "Sending...") : t("contact_page.form.submit_quote", "Submit Quote Request")}
                   </button>
                 </div>
               </form>
 
               <form
                 id="inquiryForm"
-                aria-labelledby="inquiry-heading"
-                aria-busy={submittingForm === "inquiryForm"}
-                onInput={() => clearStatus("inquiryForm")}
                 action={WEB3FORMS_ACTION}
                 method="POST"
+                noValidate={Boolean(pageUrl)}
                 onSubmit={(event) => handleSubmit(event, "inquiryForm", ["name", "email", "message"])}
                 className="rounded-xl border border-earth-green/20 bg-soft-green p-5 shadow-sm sm:p-6"
               >
                 <HiddenWeb3Fields formType="Email Inquiry" subject={emailInquirySubject} {...tracking} />
-                {documentName && !request && <input type="hidden" name="source_document_id" value={documentId} />}
-                {request && sourceProduct && (
-                  <>
-                    <input type="hidden" name="source_product_slug" value={sourceProduct.slug} />
-                    <input type="hidden" name="source_request" value={request[0]} />
-                  </>
-                )}
+                {documentName && <input type="hidden" name="source_document_id" value={documentId} />}
                 <div className="mb-6 flex items-start justify-between gap-4">
                   <div>
                     <p className="mb-2 text-sm font-heading font-semibold uppercase tracking-widest text-earth-green">
                       {t("contact_page.direct_message_label", "Direct Message")}
                     </p>
-                    <h2 id="inquiry-heading" className="font-heading text-2xl font-bold text-deep-brown">{t("contact_page.email_inquiry", "Email Inquiry")}</h2>
+                    <h2 className="font-heading text-2xl font-bold text-deep-brown">{t("contact_page.email_inquiry", "Email Inquiry")}</h2>
                   </div>
                   <Send className="mt-2 h-5 w-5 text-earth-green" />
                 </div>
 
-                <fieldset disabled={submittingForm === "inquiryForm"} className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <label className="space-y-2">
                     <span className={labelClass}>{t("contact_page.form.name", "Name")} *</span>
                     <input
@@ -453,26 +389,20 @@ export default function Contact() {
                     <textarea
                       className={`${inputClass} min-h-28 resize-y`}
                       name="message"
-                      value={message.value}
-                      onChange={event => message.change(event.target.value)}
                       required
                       placeholder={t("contact_page.form.message_placeholder", "How can we help?")}
                     />
                   </label>
-                </fieldset>
+                </div>
 
-                <div className="form-footer">
-                  {feedback(statuses.inquiryForm)}
+                <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className={statusClass(statuses.inquiryForm)} role="status">{statuses.inquiryForm.message && t(statuses.inquiryForm.message)}</p>
                   <button
                     type="submit"
-                    disabled={!!submittingForm}
+                    disabled={submittingForm === "inquiryForm"}
                     className="inline-flex items-center justify-center gap-2 rounded-md border border-earth-green bg-white px-5 py-3 text-sm font-semibold text-earth-green transition-colors hover:bg-earth-green hover:text-white disabled:cursor-not-allowed disabled:opacity-70"
                   >
-                    {submittingForm === "inquiryForm"
-                      ? t("contact_page.form.sending", "Sending...")
-                      : statuses.inquiryForm.message === "contact_page.form.error"
-                        ? t("contact_page.retry")
-                        : t("contact_page.form.send_inquiry", "Send Inquiry")}
+                    {submittingForm === "inquiryForm" ? t("contact_page.form.sending", "Sending...") : t("contact_page.form.send_inquiry", "Send Inquiry")}
                   </button>
                 </div>
               </form>

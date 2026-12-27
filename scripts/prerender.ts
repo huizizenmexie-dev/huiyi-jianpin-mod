@@ -9,43 +9,13 @@ import {
 } from "../client/src/content/routes";
 import { resolveRouteSEO } from "../client/src/content/seo";
 import { CONTACT } from "../client/src/content/site";
-import { buildCanonicalUrl, buildPublicAssetPath, buildPublicPath, buildRoutePath, buildSitemapUrl } from "../client/src/content/url";
+import { buildCanonicalUrl, buildPublicPath, buildRoutePath, buildSitemapUrl } from "../client/src/content/url";
 import { getTranslationValue } from "../client/src/i18n/loadTranslations";
 import { setCachedMessages } from "../client/src/i18n/messages";
 import { getMessagesSync } from "../client/src/i18n/messages.sync";
 
 const ROOT = join(import.meta.dirname, "..");
 const DIST = join(ROOT, "dist", "public");
-const manifest: import("vite").Manifest = JSON.parse(
-  readFileSync(join(DIST, ".vite", "manifest.json"), "utf-8")
-);
-
-// Start the current route's chunks in parallel with hydration, without
-// requesting other routes, other languages, or the legacy bundle.
-function routePreloads({ routePath, type, locale }: RouteConfig) {
-  const pages: Record<string, string> = {
-    "/": "Home", "/products": "Products", "/contact": "Contact",
-    "/industry-solutions": "IndustrySolutions", "/quality": "Quality",
-    "/insights": "Insights", "/about": "About",
-  };
-  const page = type === "product" ? "ProductDetail" : type === "insight" ? "InsightsArticle" : pages[routePath];
-  const modules = new Set<string>();
-  function collect(key: string) {
-    const chunk = manifest[key];
-    if (!chunk || chunk.isEntry || modules.has(chunk.file)) return;
-    modules.add(chunk.file);
-    chunk.imports?.forEach(collect);
-  }
-  collect(`src/pages/${page}.tsx`);
-  if (type === "product" || routePath === "/products") {
-    const key = Object.keys(manifest).find(id => id.endsWith(`virtual:catalogue/${locale}`));
-    if (key) collect(key);
-  }
-  if (type === "insight") collect(`src/content/insights/${locale}.ts`);
-  return Array.from(modules, file =>
-    `<link rel="modulepreload" crossorigin fetchpriority="low" href="${buildPublicAssetPath(file)}" />`
-  ).join("\n    ");
-}
 
 function relativeOutputPath(locale: Locale, routePath: string) {
   const route = buildRoutePath(locale, routePath).replace(/^\/|\/$/g, "");
@@ -101,7 +71,7 @@ function headFor(route: RouteConfig) {
     `<meta data-managed-seo="route" name="description" content="${escapeHtml(seo.description)}" />`,
     seo.keywords ? `<meta data-managed-seo="route" name="keywords" content="${escapeHtml(seo.keywords)}" />` : "",
     `<meta data-managed-seo="route" name="robots" content="${seo.robots}" />`,
-    `<link data-managed-seo="route" rel="canonical" href="${seo.canonical}" data-prerendered />`,
+    `<link data-managed-seo="route" rel="canonical" href="${seo.canonical}" />`,
     ...seo.alternates.map(
       (alternate) =>
         `<link data-managed-seo="route" rel="alternate" hreflang="${alternate.hreflang}" href="${alternate.href}" />`
@@ -125,13 +95,8 @@ function injectHtml(template: string, route: RouteConfig, body: string) {
     .replace(/<html[^>]*>/, `<html lang="${route.locale}" dir="${isRtl ? "rtl" : "ltr"}">`)
     .replace(/<title>[\s\S]*?<\/title>/i, "")
     .replace(/<meta[^>]+name=["'](?:description|keywords)["'][^>]*>/gi, "")
-    .replace("</head>", () => `    ${headFor(route)}\n    ${routePreloads(route)}\n  </head>`)
-    // Discover the page images before the translation dictionary, but keep
-    // that dictionary available before either application entry point runs.
-    .replace(
-      /<div id="root">[\s\S]*?<\/div>/,
-      () => `<div id="root">${body}</div>\n    ${i18nScript(route.locale)}`
-    );
+    .replace("</head>", () => `    ${headFor(route)}\n    ${i18nScript(route.locale)}\n  </head>`)
+    .replace(/<div id="root">[\s\S]*?<\/div>/, () => `<div id="root">${body}</div>`);
 }
 
 function writeSitemap(routes: RouteConfig[]) {

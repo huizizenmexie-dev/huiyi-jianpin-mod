@@ -8,7 +8,6 @@ import { getMessagesSync } from "../i18n/messages.sync";
 import Insights from "../pages/Insights";
 import InsightsArticle from "../pages/InsightsArticle";
 import { getInsightSections } from "./insights";
-import { loadBook } from "./insights/loadBook";
 import { INSIGHT_ARTICLES, getInsightContent, type InsightSlug } from "./insights-index";
 import { getComparisonRows } from "./insights/comparison";
 import { LOCALES, type Locale } from "./routes";
@@ -25,15 +24,6 @@ function renderRoute(locale: Locale, slug?: InsightSlug) {
 }
 
 describe("localized guide directory and articles", () => {
-  it.each(LOCALES)("loads the same %s article text in the browser and static HTML", async locale => {
-    const pending = loadBook(locale);
-    expect(loadBook(locale)).toBe(pending);
-    const book = await pending;
-    for (const { slug } of INSIGHT_ARTICLES) {
-      expect(book[slug]).toEqual(getInsightSections(slug, locale));
-    }
-  });
-
   it.each(LOCALES)("renders the %s directory and all article bodies without an English fallback", locale => {
     const directory = renderRoute(locale);
     expect(directory.match(/<main(?:\s|>)/g)).toHaveLength(1);

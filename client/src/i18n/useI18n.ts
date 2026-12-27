@@ -47,12 +47,9 @@ export function useI18n() {
     document.documentElement.dir = isRTL ? "rtl" : "ltr";
   }, [locale, isRTL]);
 
-  // A prepared language switch should never paint the previous dictionary
-  // together with the new route's product names or direction.
-  const dictionary = getCachedMessages(locale) ?? messages;
   const t = useCallback(
-    (key: string, fallback?: string): string => getTranslationValue(dictionary, key, fallback),
-    [dictionary]
+    (key: string, fallback?: string): string => getTranslationValue(messages, key, fallback),
+    [messages]
   );
 
   return {

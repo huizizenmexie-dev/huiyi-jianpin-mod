@@ -276,24 +276,6 @@ function validate() {
       );
     }
 
-    if (route.routePath === "/products" || route.routePath === "/insights") {
-      const schemas = jsonLd.split("\n").map(line => JSON.parse(line));
-      const page = schemas.find(schema => schema["@type"] === "CollectionPage");
-      const list = schemas.find(schema => schema["@type"] === "ItemList");
-      const entries = list?.itemListElement || [];
-      const fragment = route.routePath === "/products" ? "#product" : "#article";
-      const targets = [...urlSet].filter(url => url.startsWith(expectedCanonical) && url !== expectedCanonical);
-      check(
-        page?.mainEntity?.["@id"] === `${expectedCanonical}#items` &&
-          list?.["@id"] === page?.mainEntity?.["@id"] &&
-          list?.numberOfItems === entries.length && entries.length === targets.length &&
-          new Set(entries.map(entry => entry.url)).size === entries.length &&
-          entries.every((entry, i) => entry.position === i + 1 && entry.name &&
-            targets.includes(entry.url) && entry.item?.["@id"] === entry.url + fragment),
-        `${expectedCanonical} lists every localized destination exactly once`
-      );
-    }
-
     if (route.type === "product") {
       check(
         content.includes('"@type":"Product"'),
@@ -371,9 +353,8 @@ function validate() {
         `${expectedCanonical} has WebSite schema`
       );
       check(
-        jsonLd.includes('"@type":"WebPage"') &&
-          (!indexable || jsonLd.includes(`"mainEntity":{"@id":"${expectedCanonical}#article"}`)),
-        `${expectedCanonical} connects the WebPage to its published Article`
+        content.includes('"@type":"ArticlePage"'),
+        `${expectedCanonical} has ArticlePage schema`
       );
       check(
         !content.includes('"@type":"Product"'),
