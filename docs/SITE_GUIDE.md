@@ -115,10 +115,10 @@ The site must not imply that:
 - `SITE_ORIGIN` / `VITE_SITE_ORIGIN`: absolute production origin, for example `https://lecprima.com`.
 - `BASE_PATH` / `VITE_BASE_PATH`: deployment base path. Use `/` for a custom domain root.
 - `WEB3FORMS_ACCESS_KEY` / `VITE_WEB3FORMS_ACCESS_KEY`: contact form access key.
-- `INDEXNOW_KEY`: optional IndexNow key. The key file in `client/public` must match the submitted key.
+- `INDEXNOW_KEY` optionally overrides the public ownership key. The default file in `client/public` must be named `{key}.txt` and contain exactly the UTF-8 bytes of the key, with no BOM or final newline. Check the deployed file serves HTTP 200 as plain text without redirects.
 - The separate IndexNow job runs after deployment and records its receipt in the workflow summary. HTTP 200 acknowledges the submission. HTTP 202 means key verification is pending. A rejected submission fails that job.
 - Set `INDEXNOW_VERIFY_ONLY=1` to check the published key and sitemap URLs without submitting them. Set `INDEXNOW_DRY_RUN=1` to inspect the built sitemap without contacting the endpoint.
-- `INDEXNOW_KEY_LOCATION`: optional public URL for the IndexNow key file. The submission script verifies this file before sending URLs.
+- Leave `INDEXNOW_KEY_LOCATION` empty for a root key file. Only set it when using a custom key URL on the same host. The submission script verifies the file before sending URLs. On a 403, compare the submission timestamp and request reference with Cloudflare events for that path. The logged CF-Ray identifies the workflow's own check, which is separate from the search engine's fetch.
 
 Common commands:
 
