@@ -3,12 +3,16 @@ import { useParams } from "wouter";
 import {
   ChevronRight,
   ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   Mail,
   Phone,
   FileText,
 } from "lucide-react";
 import { getProductBySlug } from "@/lib/productData";
+import { insightPath } from "@/content/insights-index";
+import { articleLabels } from "@/content/insights/article-labels";
+import { getProductGuides } from "@/content/insights/trial-links";
 import LocalizedLink from "@/components/LocalizedLink";
 import { usePageSEO } from "@/lib/usePageSEO";
 import { useI18nContext } from "@/i18n";
@@ -59,6 +63,7 @@ export default function ProductDetail() {
     );
   }
 
+  const guides = getProductGuides(product.slug, locale);
   const emailLink = `${CONTACT_EMAIL_BASE}${encodeURIComponent(
     `${t("contact_page.email_inquiry", "Email inquiry")} – ${product.name}`
   )}&body=${encodeURIComponent([
@@ -187,11 +192,13 @@ export default function ProductDetail() {
               {t("product_detail.specifications_tab", "Specifications")}
             </a>
             <a href="#product-applications">
-              {t(
-                "product_detail.applications_tab",
-                "Applications & Pain Points"
-              )}
+              {t("product_detail.applications_tab", "Applications")}
             </a>
+            {guides.length > 0 && (
+              <a href="#product-guides">
+                {t("product_detail.guides_tab", "Guides")}
+              </a>
+            )}
           </nav>
 
           {/* Static core content: keep specs visible in initial HTML */}
@@ -273,6 +280,39 @@ export default function ProductDetail() {
           </div>
         </div>
       </section>
+
+      {guides.length > 0 && (
+        <section id="product-guides" className="product-guides sage-section">
+          <div className="container split-section">
+            <div>
+              <p className="eyebrow">{t("common.insights", "Insights")}</p>
+              <h2 className="display-heading section-title">
+                {articleLabels[locale].guides}
+              </h2>
+            </div>
+            <ul className="lined-list">
+              {guides.map(({ slug, title, preview }) => (
+                <li key={slug}>
+                  <LocalizedLink
+                    to={insightPath(slug)}
+                    className="product-guide"
+                  >
+                    <span className="display-heading">{title}</span>
+                    <ArrowRight
+                      className="directional-arrow"
+                      size={20}
+                      aria-hidden="true"
+                    />
+                    {preview && (
+                      <span className="guide-preview">{preview}</span>
+                    )}
+                  </LocalizedLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {/* Sticky CTA Bar */}
       {showStickyCta && (

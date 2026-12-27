@@ -382,6 +382,60 @@
   font-size: 1.06rem;
   line-height: 1.85;
 }
+.reading-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.6rem;
+  margin-top: 1rem;
+}
+.reading-shortcuts a,
+.trial-ingredient a {
+  min-height: 44px;
+}
+.trial-ingredient {
+  margin-top: 1.6rem;
+  padding-inline-start: 1.25rem;
+  border-inline-start: 2px solid #b59350;
+}
+.trial-ingredient .text-link {
+  font-size: 1rem;
+  padding-block: 0.4rem;
+}
+.trial-ingredient .reading-paragraph {
+  margin-top: 0;
+}
+.product-guides {
+  overflow-wrap: anywhere;
+}
+.product-guides li {
+  padding-block: 1.15rem;
+  border-bottom: 1px solid #cbd6c8;
+}
+.product-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  min-height: 44px;
+  color: #143e32;
+  font-size: clamp(1.26rem, 1.8vw, 1.6rem);
+  scroll-margin-block-end: 7rem;
+}
+.product-guide .display-heading {
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.product-guide:hover,
+.product-guide:hover .display-heading {
+  color: #806130;
+}
+.guide-preview {
+  grid-column: 1;
+  color: #42594e;
+  font-size: 0.95rem;
+  line-height: 1.8;
+  text-wrap: pretty;
+}
 .reading-page .container {
   max-width: 1180px;
 }
@@ -451,6 +505,12 @@
   .reading-links {
     position: sticky;
     top: 7rem;
+  }
+}
+@media (min-width: 1024px) {
+  /* The sidebar is already beside the article on wide screens. */
+  .reading-shortcuts a[href="#related-ingredients"] {
+    display: none;
   }
 }
 @media (max-width: 1023px) {
@@ -577,6 +637,9 @@
   }
 }
 @media (max-width: 639px) {
+  .guide-preview {
+    grid-column: 1 / -1;
+  }
   .page-intro,
   .reading-header {
     padding-block: 6.15rem 1.75rem;

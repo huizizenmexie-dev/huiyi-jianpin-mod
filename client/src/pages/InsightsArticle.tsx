@@ -1,5 +1,5 @@
 import { Link, useParams } from "wouter";
-import { ArrowRight, ChevronRight, Mail } from "lucide-react";
+import { ArrowDown, ArrowRight, ChevronRight, Mail } from "lucide-react";
 import {
   getInsightBySlug,
   getInsightContent,
@@ -8,8 +8,10 @@ import {
 import { getInsightSections, references } from "@/content/insights";
 import { articleLabels } from "@/content/insights/article-labels";
 import { applications } from "@/content/insights/applications";
+import { getTrialLinks } from "@/content/insights/trial-links";
 import { getComparisonRows } from "@/content/insights/comparison";
 import ResponsiveImage from "@/components/ResponsiveImage";
+import LocalizedLink from "@/components/LocalizedLink";
 import { CONTACT } from "@/content/site";
 import { buildLocalizedPath, useI18nContext } from "@/i18n";
 import { getProductSummaryBySlug } from "@/lib/productDirectory";
@@ -54,6 +56,7 @@ export default function InsightsArticle() {
   }
 
   const sections = getInsightSections(article.slug, locale);
+  const trials = getTrialLinks(article.slug);
   const labels = articleLabels[locale];
   const mailSubject = `${t("common.get_a_quote", "Get a Quote")} — ${content.title}`;
   const mailFields = [
@@ -101,6 +104,16 @@ export default function InsightsArticle() {
           </p>
           <h1 className="display-heading">{content.title}</h1>
           <p className="section-description">{content.summary}</p>
+          <div className="reading-shortcuts">
+            <a className="text-link" href="#application-examples">
+              {labels.examples}
+              <ArrowDown size={16} aria-hidden="true" />
+            </a>
+            <a className="text-link" href="#related-ingredients">
+              {labels.products}
+              <ArrowDown size={16} aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </header>
 
@@ -150,13 +163,30 @@ export default function InsightsArticle() {
               </tbody>
             </table>
           </section>
-          <section className={chapter}>
+          <section className={chapter} id="application-examples">
             <h2 className={sectionTitle}>{labels.examples}</h2>
             <ul className="mt-4 list-disc space-y-2 ps-5 leading-7 text-medium-gray">
               {applications[article.slug][locale].map(example => (
                 <li key={example}>{example}</li>
               ))}
             </ul>
+            {trials.map(({ product: slug, note }) => {
+              const ingredient = getProductSummaryBySlug(slug, locale);
+              if (!ingredient) return null;
+              return (
+                <div className="trial-ingredient" key={slug}>
+                  <LocalizedLink to={`/products/${slug}`} className="text-link">
+                    {ingredient.shortName}
+                    <ArrowRight
+                      className="directional-arrow"
+                      size={16}
+                      aria-hidden="true"
+                    />
+                  </LocalizedLink>
+                  <p className="reading-paragraph">{note[locale]}</p>
+                </div>
+              );
+            })}
           </section>
           <section className={chapter}>
             <h2 className={sectionTitle}>{labels.sources}</h2>
@@ -206,7 +236,7 @@ export default function InsightsArticle() {
           </section>
         </div>
         <aside className="reading-links">
-          <section>
+          <section id="related-ingredients">
             <h2 className="eyebrow">{labels.products}</h2>
             <ul className="mt-4 space-y-3">
               {article.productSlugs.map(productSlug => {

@@ -13,6 +13,8 @@ import {
   type Locale,
 } from "../client/src/content/routes";
 import { BRAND_ASSETS, PRODUCT_IMAGES, SITE_IMAGES } from "../client/src/content/media";
+import { INSIGHT_ARTICLES, insightPath } from "../client/src/content/insights-index";
+import { getTrialLinks } from "../client/src/content/insights/trial-links";
 import { CONTACT } from "../client/src/content/site";
 import {
   BASE_PATH,
@@ -88,6 +90,32 @@ function sitemapUrls() {
   if (!existsSync(sitemapPath)) return [];
   const xml = readFileSync(sitemapPath, "utf-8");
   return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+}
+
+// Count links in the page content only. Global navigation must not hide a
+// missing product reference or a missing return path from a product page.
+function validateGuideLinks(mainLinks: Map<string, string[]>) {
+  for (const locale of LOCALES) {
+    const covered = new Set<string>();
+    for (const article of INSIGHT_ARTICLES) {
+      if (article.localeStatus[locale] !== "ready") continue;
+      const guide = buildPublicPath(locale, insightPath(article.slug));
+      const products = [
+        ...article.productSlugs,
+        ...getTrialLinks(article.slug).map(link => link.product),
+      ];
+      check(new Set(products).size === products.length, `${guide} has distinct ingredient references`);
+      for (const slug of products) {
+        const product = buildPublicPath(locale, `/products/${slug}`);
+        covered.add(slug);
+        check(Boolean(mainLinks.get(guide)?.includes(product)), `${guide} visibly links to ${product}`);
+        check(Boolean(mainLinks.get(product)?.includes(guide)), `${product} visibly links to ${guide}`);
+      }
+    }
+    for (const slug of PRODUCT_SLUGS) {
+      check(covered.has(slug), `${locale} ${slug} has a related guide`);
+    }
+  }
 }
 
 function robotsSitemapUrl() {
@@ -208,6 +236,7 @@ async function validate() {
 
   const idsByPath = new Map<string, Set<string>>();
   const linksByPath = new Map<string, string[]>();
+  const mainLinks = new Map<string, string[]>();
   const bannerImages: Record<string, string> = {
     "/about": SITE_IMAGES.company,
     "/insights": SITE_IMAGES.harvest,
@@ -225,6 +254,11 @@ async function validate() {
     const main = nodes.filter(el => el.tagName === "main");
     const headings = nodes.filter(el => el.tagName === "h1");
     const publicPath = buildPublicPath(route.locale, route.routePath);
+    if (main[0] && (route.type === "product" || route.type === "insight")) {
+      mainLinks.set(publicPath, elements(main[0])
+        .filter(el => el.tagName === "a" && visibleWithin(el, main[0]))
+        .flatMap(el => attribute(el, "href") ?? []));
+    }
     idsByPath.set(publicPath, new Set(nodes.flatMap(el => attribute(el, "id") ?? [])));
     linksByPath.set(publicPath, nodes.filter(el => el.tagName === "a").flatMap(el => attribute(el, "href") ?? []));
     check(main.length === 1, `${routeLabel} has one main landmark`);
@@ -265,6 +299,7 @@ async function validate() {
     validateAssetReferences(content, routeLabel);
   }
   for (const [route, links] of linksByPath) validateInternalLinks(links, route, idsByPath);
+  validateGuideLinks(mainLinks);
 
   const errorPage = readFileSync(join(DIST, "404.html"), "utf8");
   validateAssetReferences(errorPage, "404.html");
